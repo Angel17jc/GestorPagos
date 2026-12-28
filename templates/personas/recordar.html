@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Recordar a {{ persona.nombre }}{% endblock %}
+{% block contenido %}
+<section class="tarjeta formulario">
+  <h1>Recordar a {{ persona.nombre }}</h1>
+  <p>Se abrirá su chat ({{ persona.whatsapp_legible }}) con el mensaje escrito. Tú decides si lo envías.</p>
+  {% if persona.recordada_en %}<p class="tenue">Último recordatorio: {{ persona.recordada_en|date:"j \d\e F \d\e Y" }}</p>{% endif %}
+  <form method="post" target="_blank" rel="noopener">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="acciones">
+      <button class="boton" type="submit">Abrir WhatsApp</button>
+      <a class="boton secundario" href="{% url 'personas:lista' %}">Volver</a>
+    </div>
+  </form>
+  <p class="tenue separado"><a href="{% url 'personas:mensaje' %}">Cambiar el mensaje para todos</a></p>
+</section>
+{% endblock %}
