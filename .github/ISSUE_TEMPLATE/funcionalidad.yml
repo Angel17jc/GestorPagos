@@ -1,0 +1,22 @@
+name: Funcionalidad
+description: Proponer una función nueva o una mejora
+labels: ["funcionalidad"]
+body:
+  - type: textarea
+    id: necesidad
+    attributes:
+      label: Necesidad
+      description: Qué problema resuelve
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      placeholder: "- [ ] Puedo..."
+    validations:
+      required: true
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas técnicas

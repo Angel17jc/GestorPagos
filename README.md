@@ -1,0 +1,27 @@
+# GestorPagos
+
+Aplicación web para controlar tarjetas de crédito, compras a cuotas y el dinero
+que familiares deben cuando usan esas tarjetas.
+
+> **Estado:** en desarrollo. Todavía no hay una versión publicada.
+
+## Qué resuelve
+
+Separa tres deudas que suelen mezclarse:
+
+1. **Con el banco:** fechas de corte y pago, y cupo ocupado.
+2. **De cada compra:** en qué cuota va y cuánto falta.
+3. **De cada familiar:** cuánto debe y qué ha pagado.
+
+Algunos bancos avanzan el número de cuota al facturarla, aunque nadie la haya
+pagado. GestorPagos distingue entre cuota **facturada**, **pagada al banco** y
+**reembolsada por el familiar**.
+
+## Privacidad
+
+La aplicación no guarda números de tarjeta ni códigos de seguridad. Este
+repositorio solo contiene datos inventados.
+
+## Contribuir
+
+El flujo de trabajo está en [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -1,0 +1,19 @@
+name: Error
+description: Informar de algo que no funciona
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Este repositorio es público.** No incluyas nombres, teléfonos ni montos reales."
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas y qué ocurrió
+    validations:
+      required: true

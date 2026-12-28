@@ -1,0 +1,28 @@
+# Secretos y datos reales: nunca al repositorio
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.dump
+*.sql
+/media/
+/backups/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django
+/staticfiles/
+
+# Editor y sistema
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
