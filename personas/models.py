@@ -8,6 +8,7 @@ from django.utils.functional import cached_property
 from comun.archivable import Archivable, ArchivableQuerySet
 from pagos.saldos import Deuda, calcular_saldos
 
+from .mensajes import calcular_cobro
 from .telefonos import legible
 
 
@@ -28,6 +29,7 @@ class Persona(Archivable):
         help_text="Opcional, pero hace falta para cobrarle por WhatsApp. Ejemplo: 099 000 0000.",
     )
     creada_en = models.DateTimeField(auto_now_add=True)
+    recordada_en = models.DateTimeField(null=True, blank=True, editable=False)
 
     objects = PersonaQuerySet.as_manager()
 
@@ -90,3 +92,9 @@ class Persona(Archivable):
             ),
             Decimal("0"),
         )
+
+    @property
+    def cobro(self):
+        """Lo que toca cobrarle ahora, o None si no debe nada."""
+        cuotas = [cuota for compra in self.compras.all() for cuota in compra.cuotas.all()]
+        return calcular_cobro(cuotas, timezone.localdate())

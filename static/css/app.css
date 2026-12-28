@@ -21,7 +21,7 @@ h2 { font-size: 1.15rem; margin-top: 0; }
 .acceso { max-width: 24rem; margin: 12vh auto 0; }
 .acceso h1 { margin-top: 0; }
 label { display: block; margin: .75rem 0 .25rem; font-weight: 600; }
-input:not([type="checkbox"]), select { width: 100%; padding: .6rem; font: inherit; color: inherit; background: var(--fondo); border: 1px solid var(--borde); border-radius: .5rem; }
+input:not([type="checkbox"]), select, textarea { width: 100%; padding: .6rem; font: inherit; color: inherit; background: var(--fondo); border: 1px solid var(--borde); border-radius: .5rem; }
 .boton { display: inline-block; text-decoration: none; padding: .6rem 1rem; font: inherit; font-weight: 600; color: var(--sobre-acento); background: var(--acento); border: 1px solid var(--acento); border-radius: .5rem; cursor: pointer; }
 .acceso .boton { width: 100%; margin-top: 1.25rem; }
 .boton.secundario { color: var(--texto); background: transparent; border-color: var(--borde); }
