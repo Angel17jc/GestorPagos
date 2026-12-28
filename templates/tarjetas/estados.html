@@ -12,6 +12,7 @@
     <div>
       <p><strong>Corte: {{ fila.ciclo.corte|date:"j \d\e F \d\e Y" }}</strong>{% if fila.etiqueta %} <span class="tenue">· {{ fila.etiqueta }}</span>{% endif %}</p>
       <p>Pago hasta el {{ fila.ciclo.pago|date:"j \d\e F \d\e Y" }}</p>
+      {% if fila.cuotas %}<p>Compras registradas: ${{ fila.cuotas|floatformat:"2g" }}</p>{% endif %}
       <p class="tenue">Total: {% if fila.estado.total is not None %}${{ fila.estado.total|floatformat:"2g" }}{% else %}sin registrar{% endif %} · Mínimo: {% if fila.estado.minimo is not None %}${{ fila.estado.minimo|floatformat:"2g" }}{% else %}sin registrar{% endif %}</p>
     </div>
     <a class="boton secundario" href="{% url 'tarjetas:editar_estado' tarjeta.pk fila.ciclo.periodo.year fila.ciclo.periodo.month %}" aria-label="Editar el corte del {{ fila.ciclo.corte|date:"j \d\e F \d\e Y" }}">Editar</a>

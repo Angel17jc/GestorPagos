@@ -7,5 +7,5 @@ def inicio(request):
     return render(
         request,
         "panel/inicio.html",
-        {"tarjetas": Tarjeta.objects.activas().prefetch_related("estados")},
+        {"tarjetas": Tarjeta.objects.activas().prefetch_related("estados", "compras__cuotas")},
     )

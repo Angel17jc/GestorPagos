@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}{{ compra.descripcion }}{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>{{ compra.descripcion }}</h1>
+  <div class="acciones">
+    <a class="boton secundario" href="{% url 'compras:lista' %}">Volver</a>
+    <a class="boton secundario" href="{% url 'compras:editar' compra.pk %}">Editar</a>
+    <a class="boton secundario" href="{% url 'compras:borrar' compra.pk %}">Borrar</a>
+  </div>
+</div>
+<section class="tarjeta resumen">
+  <p>{{ compra.persona|default:"Yo" }} · {{ compra.tarjeta }} · {{ compra.fecha|date:"j \d\e F \d\e Y" }}</p>
+  <p>Precio: ${{ compra.monto|floatformat:"2g" }}{% if compra.total != compra.monto %} · Total con intereses: ${{ compra.total|floatformat:"2g" }}{% endif %}</p>
+  <p><strong>{% include "compras/_avance.html" %}</strong></p>
+  <p>Falta pagar al banco: ${{ compra.deuda_banco|floatformat:"2g" }}</p>
+  {% if compra.persona %}<p>{{ compra.persona }} te debe: ${{ compra.deuda_persona|floatformat:"2g" }}</p>{% endif %}
+</section>
+<h2 class="separado">Cuotas</h2>
+<ul class="filas">
+  {% for cuota in compra.cuotas.all %}
+  <li>
+    <div>
+      <p><strong>{{ cuota.numero }}/{{ compra.num_cuotas }}</strong> · ${{ cuota.monto|floatformat:"2g" }}</p>
+      <p class="tenue">Corte: {{ cuota.ciclo.corte|date:"j \d\e F \d\e Y" }}</p>
+    </div>
+    <p class="estados">
+      <span class="etiqueta{% if cuota.facturada %} si{% endif %}">{% if cuota.facturada %}✓ Facturada{% else %}Sin facturar{% endif %}</span>
+      {% if cuota.pagada or cuota.facturada %}<span class="etiqueta{% if cuota.pagada %} si{% endif %}">{% if cuota.pagada %}✓ Pagada al banco{% else %}Sin pagar al banco{% endif %}</span>{% endif %}
+      {% if compra.persona and cuota.reembolsada or compra.persona and cuota.facturada %}<span class="etiqueta{% if cuota.reembolsada %} si{% endif %}">{% if cuota.reembolsada %}✓ Te la pagó{% else %}No te la ha pagado{% endif %}</span>{% endif %}
+    </p>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

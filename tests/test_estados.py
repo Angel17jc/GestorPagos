@@ -4,20 +4,11 @@ from decimal import Decimal
 import pytest
 from django.db import IntegrityError, transaction
 from django.urls import reverse
-from django.utils import timezone
 
+from compras.models import Compra
 from tarjetas.models import EstadoDeCuenta, Tarjeta
 
 ENERO = date(2027, 1, 1)
-
-
-@pytest.fixture
-def hoy(monkeypatch):
-    def fijar(fecha):
-        monkeypatch.setattr(timezone, "localdate", lambda *a, **k: fecha)
-
-    fijar(date(2027, 1, 10))
-    return fijar
 
 
 @pytest.fixture
@@ -153,5 +144,9 @@ def test_la_base_de_datos_tambien_valida(tarjeta, cambio):
 def test_inicio_no_consulta_de_mas(sesion, tarjeta, django_assert_max_num_queries):
     for n in range(5):
         Tarjeta.objects.create(alias=f"T{n}", banco="B", cupo=100, dia_corte=1, dia_pago=20)
-    with django_assert_max_num_queries(4):
+    for otra in Tarjeta.objects.all():
+        Compra(
+            tarjeta=otra, descripcion="Algo", fecha=date(2026, 12, 1), monto=60, num_cuotas=3
+        ).guardar_con_cuotas()
+    with django_assert_max_num_queries(6):
         sesion.get(reverse("inicio"))
