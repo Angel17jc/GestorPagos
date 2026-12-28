@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
+from django.db.models import Prefetch
 from django.utils import timezone
 from django.utils.functional import cached_property
 
@@ -16,9 +17,15 @@ MAXIMO_CUOTAS = 60
 
 class CompraQuerySet(models.QuerySet):
     def con_detalle(self):
-        """Trae todo lo que hace falta para calcular cuotas y fechas sin más consultas."""
-        return self.select_related("tarjeta", "persona").prefetch_related(
-            "cuotas", "tarjeta__estados"
+        """Trae todo lo que hace falta para calcular cuotas y saldos sin más consultas.
+
+        No usa `select_related`: crearía una tarjeta distinta por compra, y cada una
+        repetiría el cálculo de sus saldos.
+        """
+        return self.prefetch_related(
+            "cuotas",
+            Prefetch("tarjeta", Tarjeta.objects.con_detalle()),
+            Prefetch("persona", Persona.objects.con_detalle()),
         )
 
 
@@ -136,14 +143,12 @@ class Compra(models.Model):
 
     @property
     def deuda_banco(self):
-        return sum((c.monto for c in self.cuotas.all() if not c.pagada), Decimal("0"))
+        return sum((c.pendiente_banco for c in self.cuotas.all()), Decimal("0"))
 
     @property
     def deuda_persona(self):
         """Lo que falta que devuelva el familiar, incluidas las cuotas futuras."""
-        if self.persona_id is None:
-            return Decimal("0")
-        return sum((c.monto for c in self.cuotas.all() if not c.reembolsada), Decimal("0"))
+        return sum((c.pendiente_persona for c in self.cuotas.all()), Decimal("0"))
 
     @property
     def terminada(self):
@@ -180,9 +185,36 @@ class Cuota(models.Model):
         return self.ciclo.corte <= timezone.localdate()
 
     @property
+    def monto_sin_pagar_al_inicio(self):
+        return Decimal("0") if self.numero <= self.compra.cuotas_pagadas else self.monto
+
+    @property
+    def monto_sin_reembolsar_al_inicio(self):
+        return Decimal("0") if self.numero <= self.compra.cuotas_reembolsadas else self.monto
+
+    @property
+    def pendiente_banco(self):
+        return self.compra.tarjeta.saldos.pendientes[self.pk]
+
+    @property
+    def pendiente_persona(self):
+        """Cero si la compra es propia: nadie la devuelve."""
+        if self.compra.persona_id is None:
+            return Decimal("0")
+        return self.compra.persona.saldos.pendientes[self.pk]
+
+    @property
     def pagada(self):
-        return self.numero <= self.compra.cuotas_pagadas
+        return not self.pendiente_banco
 
     @property
     def reembolsada(self):
-        return self.numero <= self.compra.cuotas_reembolsadas
+        return self.compra.persona_id is not None and not self.pendiente_persona
+
+    @property
+    def pagado_en_parte(self):
+        return 0 < self.pendiente_banco < self.monto
+
+    @property
+    def reembolsado_en_parte(self):
+        return 0 < self.pendiente_persona < self.monto

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<section class="tarjeta formulario">
+  <h1>{{ titulo }}</h1>
+  <p>Ya facturado y sin pagar: <strong>${{ deudor.facturado_pendiente|floatformat:"2g" }}</strong></p>
+  <p class="tenue">Deuda total, con las cuotas futuras: ${{ deudor.saldos.total|floatformat:"2g" }}</p>
+  {% if deudor.saldos.a_favor %}<p>Saldo a favor: ${{ deudor.saldos.a_favor|floatformat:"2g" }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <p class="tenue">Puede ser un pago parcial. Se aplica primero a la cuota más antigua.</p>
+    <div class="acciones">
+      <button class="boton" type="submit">Guardar</button>
+      <a class="boton secundario" href="{% url volver %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

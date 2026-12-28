@@ -15,6 +15,7 @@
     <div>{{ form.valor_cuota.as_field_group }}</div>
     <details class="separado"{% if object.cuotas_pagadas or object.cuotas_reembolsadas or form.cuotas_pagadas.errors or form.cuotas_reembolsadas.errors %} open{% endif %}>
       <summary>La compra ya estaba en marcha</summary>
+      <p class="tenue">Solo lo anterior a registrarla aquí. Lo demás va en Pagos.</p>
       <div>{{ form.cuotas_pagadas.as_field_group }}</div>
       <div>{{ form.cuotas_reembolsadas.as_field_group }}</div>
     </details>

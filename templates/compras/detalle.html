@@ -26,8 +26,8 @@
     </div>
     <p class="estados">
       <span class="etiqueta{% if cuota.facturada %} si{% endif %}">{% if cuota.facturada %}✓ Facturada{% else %}Sin facturar{% endif %}</span>
-      {% if cuota.pagada or cuota.facturada %}<span class="etiqueta{% if cuota.pagada %} si{% endif %}">{% if cuota.pagada %}✓ Pagada al banco{% else %}Sin pagar al banco{% endif %}</span>{% endif %}
-      {% if compra.persona and cuota.reembolsada or compra.persona and cuota.facturada %}<span class="etiqueta{% if cuota.reembolsada %} si{% endif %}">{% if cuota.reembolsada %}✓ Te la pagó{% else %}No te la ha pagado{% endif %}</span>{% endif %}
+      {% if cuota.pagada or cuota.pagado_en_parte or cuota.facturada %}<span class="etiqueta{% if cuota.pagada %} si{% endif %}">{% if cuota.pagada %}✓ Pagada al banco{% elif cuota.pagado_en_parte %}Falta pagar ${{ cuota.pendiente_banco|floatformat:"2g" }}{% else %}Sin pagar al banco{% endif %}</span>{% endif %}
+      {% if cuota.reembolsada or cuota.reembolsado_en_parte or compra.persona and cuota.facturada %}<span class="etiqueta{% if cuota.reembolsada %} si{% endif %}">{% if cuota.reembolsada %}✓ Te la pagó{% elif cuota.reembolsado_en_parte %}Te debe ${{ cuota.pendiente_persona|floatformat:"2g" }}{% else %}No te la ha pagado{% endif %}</span>{% endif %}
     </p>
   </li>
   {% endfor %}

@@ -10,11 +10,12 @@
 <body>
   {% if user.is_authenticated %}
   <header class="barra">
+    <a class="marca" href="{% url 'inicio' %}">GestorPagos</a>
     <nav aria-label="Principal">
-      <a class="marca" href="{% url 'inicio' %}">GestorPagos</a>
       <a href="{% url 'compras:lista' %}">Compras</a>
       <a href="{% url 'tarjetas:lista' %}">Tarjetas</a>
       <a href="{% url 'personas:lista' %}">Familiares</a>
+      <a href="{% url 'pagos:lista' %}">Pagos</a>
     </nav>
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}

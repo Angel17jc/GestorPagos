@@ -20,7 +20,7 @@ def lista(request):
         request,
         "tarjetas/lista.html",
         {
-            "tarjetas": Tarjeta.objects.activas().prefetch_related("estados", "compras__cuotas"),
+            "tarjetas": Tarjeta.objects.activas().con_detalle(),
             "archivadas": Tarjeta.objects.archivadas(),
         },
     )
@@ -60,9 +60,7 @@ def restaurar(request, pk):
 
 def estados(request, pk):
     """El corte abierto, el que le sigue y los últimos cerrados."""
-    tarjeta = get_object_or_404(
-        Tarjeta.objects.prefetch_related("estados", "compras__cuotas"), pk=pk
-    )
+    tarjeta = get_object_or_404(Tarjeta.objects.con_detalle(), pk=pk)
     abierto = tarjeta.ciclo_abierto.periodo
     registrados = {estado.periodo: estado for estado in tarjeta.estados.all()}
     cuotas = tarjeta.cuotas_por_periodo()

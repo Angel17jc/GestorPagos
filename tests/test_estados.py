@@ -148,5 +148,5 @@ def test_inicio_no_consulta_de_mas(sesion, tarjeta, django_assert_max_num_querie
         Compra(
             tarjeta=otra, descripcion="Algo", fecha=date(2026, 12, 1), monto=60, num_cuotas=3
         ).guardar_con_cuotas()
-    with django_assert_max_num_queries(6):
+    with django_assert_max_num_queries(7):
         sesion.get(reverse("inicio"))

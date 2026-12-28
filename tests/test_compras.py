@@ -221,7 +221,7 @@ def test_la_lista_separa_las_terminadas(sesion, comprar):
 def test_la_lista_no_consulta_de_mas(sesion, comprar, rosa, django_assert_max_num_queries):
     for _ in range(5):
         comprar(persona=rosa)
-    with django_assert_max_num_queries(6):
+    with django_assert_max_num_queries(16):
         sesion.get(reverse("compras:lista"))
 
 

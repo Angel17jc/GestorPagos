@@ -1,9 +1,19 @@
+from decimal import Decimal
+
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils.functional import cached_property
 
-from comun.archivable import Archivable
+from comun.archivable import Archivable, ArchivableQuerySet
+from pagos.saldos import Deuda, calcular_saldos
 
 from .telefonos import legible
+
+
+class PersonaQuerySet(ArchivableQuerySet):
+    def con_detalle(self):
+        """Trae todo lo que hace falta para calcular lo que debe sin más consultas."""
+        return self.prefetch_related("cobros", "compras__cuotas", "compras__tarjeta__estados")
 
 
 class Persona(Archivable):
@@ -17,6 +27,8 @@ class Persona(Archivable):
         help_text="Opcional, pero hace falta para cobrarle por WhatsApp. Ejemplo: 099 000 0000.",
     )
     creada_en = models.DateTimeField(auto_now_add=True)
+
+    objects = PersonaQuerySet.as_manager()
 
     class Meta:
         ordering = [Lower("nombre")]
@@ -38,3 +50,28 @@ class Persona(Archivable):
     @property
     def whatsapp_legible(self):
         return legible(self.whatsapp) if self.whatsapp else ""
+
+    @cached_property
+    def saldos(self):
+        """Lo que falta que devuelva de cada cuota."""
+        deudas = [
+            Deuda(cuota.pk, cuota.monto_sin_reembolsar_al_inicio, cuota.ciclo.corte)
+            for compra in self.compras.all()
+            for cuota in compra.cuotas.all()
+        ]
+        return calcular_saldos(
+            deudas, [(c.fecha, c.aplicable) for c in self.cobros.all() if not c.anulado]
+        )
+
+    @property
+    def facturado_pendiente(self):
+        """Lo que ya debería haber devuelto, porque el banco ya lo cobró."""
+        return sum(
+            (
+                cuota.pendiente_persona
+                for compra in self.compras.all()
+                for cuota in compra.cuotas.all()
+                if cuota.facturada
+            ),
+            Decimal("0"),
+        )

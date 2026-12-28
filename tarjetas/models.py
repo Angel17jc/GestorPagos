@@ -8,8 +8,10 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.functional import cached_property
 
-from comun.archivable import Archivable
+from comun.archivable import Archivable, ArchivableQuerySet
+from pagos.saldos import Deuda, calcular_saldos
 
 from .ciclos import Ciclo, calcular_ciclo, entra_en, sumar_meses
 
@@ -22,8 +24,16 @@ def validar_sin_numero_de_tarjeta(texto):
         raise ValidationError("No escribas el número de la tarjeta. Usa un nombre.")
 
 
+class TarjetaQuerySet(ArchivableQuerySet):
+    def con_detalle(self):
+        """Trae todo lo que hace falta para calcular fechas y saldos sin más consultas."""
+        return self.prefetch_related("estados", "pagos", "compras__cuotas")
+
+
 class Tarjeta(Archivable):
     """Tarjeta de crédito. A propósito, no guarda ni su número ni sus códigos."""
+
+    DEUDA_INICIAL = "inicial"
 
     alias = models.CharField(
         max_length=60,
@@ -35,12 +45,12 @@ class Tarjeta(Archivable):
         max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))]
     )
     saldo_inicial = models.DecimalField(
-        "deuda actual",
+        "deuda inicial",
         max_digits=10,
         decimal_places=2,
         default=Decimal("0"),
         validators=[MinValueValidator(Decimal("0"))],
-        help_text="Lo que ya debes y no vas a registrar como compras.",
+        help_text="Lo que ya debías y no vas a registrar como compras. Los pagos la descuentan.",
     )
     dia_corte = models.PositiveSmallIntegerField("día de corte", validators=DIA_DEL_MES)
     dia_pago = models.PositiveSmallIntegerField("día máximo de pago", validators=DIA_DEL_MES)
@@ -50,6 +60,8 @@ class Tarjeta(Archivable):
         help_text="Actívalo si el banco pasa de la cuota 3/12 a la 4/12 aunque no hayas pagado.",
     )
     creada_en = models.DateTimeField(auto_now_add=True)
+
+    objects = TarjetaQuerySet.as_manager()
 
     class Meta:
         ordering = [Lower("alias")]
@@ -72,9 +84,35 @@ class Tarjeta(Archivable):
     def __str__(self):
         return self.alias
 
+    @cached_property
+    def saldos(self):
+        """Lo que falta pagar al banco de cada cuota y de la deuda inicial."""
+        deudas = [Deuda(self.DEUDA_INICIAL, self.saldo_inicial, None)]
+        deudas += [
+            Deuda(cuota.pk, cuota.monto_sin_pagar_al_inicio, cuota.ciclo.corte)
+            for compra in self.compras.all()
+            for cuota in compra.cuotas.all()
+        ]
+        return calcular_saldos(
+            deudas, [(p.fecha, p.aplicable) for p in self.pagos.all() if not p.anulado]
+        )
+
+    @property
+    def facturado_pendiente(self):
+        """Cuotas que el banco ya cobró y siguen sin pagarse."""
+        return sum(
+            (
+                cuota.pendiente_banco
+                for compra in self.compras.all()
+                for cuota in compra.cuotas.all()
+                if cuota.facturada
+            ),
+            Decimal("0"),
+        )
+
     @property
     def ocupado(self):
-        return self.saldo_inicial + sum(compra.deuda_banco for compra in self.compras.all())
+        return self.saldos.total
 
     @property
     def disponible(self):
