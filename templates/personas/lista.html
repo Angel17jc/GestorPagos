@@ -12,8 +12,11 @@
     <div>
       <p><strong>{{ persona.nombre }}</strong></p>
       <p class="tenue">{% if persona.whatsapp %}{{ persona.whatsapp_legible }}{% else %}Sin WhatsApp{% endif %}</p>
+      {% if persona.saldos.total %}<p>Te debe ${{ persona.saldos.total|floatformat:"2g" }}{% if persona.facturado_pendiente %} · <span class="aviso">${{ persona.facturado_pendiente|floatformat:"2g" }} ya facturados</span>{% endif %}</p>{% endif %}
+      {% if persona.saldos.a_favor %}<p>Saldo a favor: ${{ persona.saldos.a_favor|floatformat:"2g" }}</p>{% endif %}
     </div>
     <div class="acciones">
+      <a class="boton" href="{% url 'pagos:cobrar_persona' persona.pk %}" aria-label="Registrar un cobro a {{ persona.nombre }}">Cobrar</a>
       <a class="boton secundario" href="{% url 'personas:editar' persona.pk %}" aria-label="Editar a {{ persona.nombre }}">Editar</a>
       <form method="post" action="{% url 'personas:archivar' persona.pk %}">
         {% csrf_token %}

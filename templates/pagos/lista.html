@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Pagos{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Pagos y cobros</h1></div>
+{% if movimientos %}
+<ul class="filas">
+  {% for fila in movimientos %}{% with m=fila.movimiento %}
+  <li>
+    <div>
+      <p{% if m.anulado %} class="anulado"{% endif %}><strong>{{ m }}</strong> · ${{ m.monto|floatformat:"2g" }}</p>
+      <p class="tenue">{{ m.fecha|date:"j \d\e F \d\e Y" }}{% if m.cargos %} · ${{ m.cargos|floatformat:"2g" }} de intereses y comisiones{% endif %}{% if m.nota %} · {{ m.nota }}{% endif %}{% if m.anulado %} · Anulado{% endif %}</p>
+    </div>
+    <form method="post" action="{% if m.anulado %}{% url 'pagos:reactivar' fila.tipo m.pk %}{% else %}{% url 'pagos:anular' fila.tipo m.pk %}{% endif %}">
+      {% csrf_token %}
+      <button class="boton secundario" type="submit" aria-label="{% if m.anulado %}Reactivar{% else %}Anular{% endif %}: {{ m }} de ${{ m.monto|floatformat:'2g' }}">{% if m.anulado %}Reactivar{% else %}Anular{% endif %}</button>
+    </form>
+  </li>
+  {% endwith %}{% endfor %}
+</ul>
+{% else %}
+<p>Aún no hay movimientos. Registra un pago desde <a href="{% url 'tarjetas:lista' %}">Tarjetas</a> o un cobro desde <a href="{% url 'personas:lista' %}">Familiares</a>.</p>
+{% endif %}
+{% endblock %}

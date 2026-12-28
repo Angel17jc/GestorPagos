@@ -13,7 +13,10 @@ def lista(request):
     return render(
         request,
         "personas/lista.html",
-        {"personas": Persona.objects.activas(), "archivadas": Persona.objects.archivadas()},
+        {
+            "personas": Persona.objects.activas().con_detalle(),
+            "archivadas": Persona.objects.archivadas(),
+        },
     )
 
 

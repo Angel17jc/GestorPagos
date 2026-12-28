@@ -8,6 +8,7 @@ urlpatterns = [
     path("salir/", auth_views.LogoutView.as_view(), name="logout"),
     path("compras/", include("compras.urls")),
     path("familiares/", include("personas.urls")),
+    path("pagos/", include("pagos.urls")),
     path("tarjetas/", include("tarjetas.urls")),
     path("", include("panel.urls")),
 ]

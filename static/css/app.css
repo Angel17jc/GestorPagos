@@ -13,7 +13,7 @@
 body { margin: 0; background: var(--fondo); color: var(--texto); font: 1rem/1.5 system-ui, sans-serif; }
 h1 { font-size: 1.6rem; }
 h2 { font-size: 1.15rem; margin-top: 0; }
-.barra { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: center; padding: .75rem 1.25rem; background: var(--superficie); border-bottom: 1px solid var(--borde); }
+.barra { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; padding: .75rem 1.25rem; background: var(--superficie); border-bottom: 1px solid var(--borde); }
 .marca { color: var(--acento); font-weight: 700; text-decoration: none; }
 .contenido { max-width: 64rem; margin: 0 auto; padding: 1.25rem; }
 .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: .75rem; padding: 1.25rem; }
@@ -28,7 +28,8 @@ input:not([type="checkbox"]), select { width: 100%; padding: .6rem; font: inheri
 .aviso { color: var(--error); }
 .tenue { color: var(--tenue); }
 .barra nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
-.barra nav a:not(.marca) { color: var(--texto); }
+.barra form { margin-left: auto; }
+.barra nav a { color: var(--texto); }
 .cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: 1rem; }
 .cabecera h1 { margin: 0; }
 .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: 1rem; }
@@ -56,3 +57,10 @@ summary { cursor: pointer; }
 .etiqueta { padding: .1rem .55rem; border: 1px solid var(--borde); border-radius: 1rem; color: var(--tenue); font-size: .85rem; }
 .etiqueta.si { border-color: var(--acento); color: var(--acento); }
 .boton.peligro { color: light-dark(#ffffff, #2b0a07); background: var(--error); border-color: var(--error); }
+.anulado { text-decoration: line-through; color: var(--tenue); }
+.filas .acciones { justify-content: flex-end; }
+@media (max-width: 34rem) {
+  .barra nav { order: 1; width: 100%; justify-content: space-between; gap: .5rem; }
+  .filas li:has(.acciones) { flex-direction: column; align-items: stretch; }
+  .filas .acciones { justify-content: flex-start; }
+}

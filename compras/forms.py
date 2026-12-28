@@ -1,16 +1,12 @@
-from datetime import date
-
 from django import forms
 from django.db.models import Q
-from django.utils import timezone
 
+from comun.fechas import validar_fecha_pasada
 from personas.models import Persona
 from tarjetas.models import Tarjeta
 
 from .models import Compra
 from .reparto import CENTAVO
-
-FECHA_MINIMA = date(2000, 1, 1)
 
 
 class CompraForm(forms.ModelForm):
@@ -40,10 +36,8 @@ class CompraForm(forms.ModelForm):
         self.fields["persona"].empty_label = "Yo"
 
     def clean_fecha(self):
-        fecha = self.cleaned_data["fecha"]
-        if not FECHA_MINIMA <= fecha <= timezone.localdate():
-            raise forms.ValidationError("La fecha no puede ser futura ni anterior al año 2000.")
-        return fecha
+        validar_fecha_pasada(self.cleaned_data["fecha"])
+        return self.cleaned_data["fecha"]
 
     def clean(self):
         datos = super().clean()
