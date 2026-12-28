@@ -10,13 +10,19 @@
 <body>
   {% if user.is_authenticated %}
   <header class="barra">
-    <a class="marca" href="{% url 'inicio' %}">GestorPagos</a>
+    <nav aria-label="Principal">
+      <a class="marca" href="{% url 'inicio' %}">GestorPagos</a>
+      <a href="{% url 'tarjetas:lista' %}">Tarjetas</a>
+    </nav>
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}
       <button class="boton secundario" type="submit">Salir</button>
     </form>
   </header>
   {% endif %}
-  <main class="contenido">{% block contenido %}{% endblock %}</main>
+  <main class="contenido">
+    {% for mensaje in messages %}<p class="mensaje" role="status">{{ mensaje }}</p>{% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
 </body>
 </html>
