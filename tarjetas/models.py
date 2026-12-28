@@ -8,6 +8,8 @@ from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
 
+from comun.archivable import Archivable
+
 from .ciclos import Ciclo, calcular_ciclo, entra_en, sumar_meses
 
 DIA_DEL_MES = [MinValueValidator(1), MaxValueValidator(31)]
@@ -19,15 +21,7 @@ def validar_sin_numero_de_tarjeta(texto):
         raise ValidationError("No escribas el número de la tarjeta. Usa un nombre.")
 
 
-class TarjetaQuerySet(models.QuerySet):
-    def activas(self):
-        return self.filter(archivada_en__isnull=True)
-
-    def archivadas(self):
-        return self.filter(archivada_en__isnull=False)
-
-
-class Tarjeta(models.Model):
+class Tarjeta(Archivable):
     """Tarjeta de crédito. A propósito, no guarda ni su número ni sus códigos."""
 
     alias = models.CharField(
@@ -55,9 +49,6 @@ class Tarjeta(models.Model):
         help_text="Actívalo si el banco pasa de la cuota 3/12 a la 4/12 aunque no hayas pagado.",
     )
     creada_en = models.DateTimeField(auto_now_add=True)
-    archivada_en = models.DateTimeField(null=True, blank=True, editable=False)
-
-    objects = TarjetaQuerySet.as_manager()
 
     class Meta:
         ordering = [Lower("alias")]
@@ -98,10 +89,6 @@ class Tarjeta(models.Model):
     def porcentaje_ocupado(self):
         return int(self.ocupado * 100 / self.cupo)
 
-    @property
-    def archivada(self):
-        return self.archivada_en is not None
-
     def ciclo(self, periodo):
         """Ciclo de un mes: el registrado si existe; si no, el calculado."""
         for estado in self.estados.all():
@@ -135,15 +122,6 @@ class Tarjeta(models.Model):
     def estado_por_pagar(self):
         periodo = self.ciclo_por_pagar.periodo
         return next((e for e in self.estados.all() if e.periodo == periodo), None)
-
-    def archivar(self):
-        if not self.archivada:
-            self.archivada_en = timezone.now()
-            self.save(update_fields=["archivada_en"])
-
-    def restaurar(self):
-        self.archivada_en = None
-        self.save(update_fields=["archivada_en"])
 
 
 class EstadoDeCuenta(models.Model):

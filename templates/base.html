@@ -13,6 +13,7 @@
     <nav aria-label="Principal">
       <a class="marca" href="{% url 'inicio' %}">GestorPagos</a>
       <a href="{% url 'tarjetas:lista' %}">Tarjetas</a>
+      <a href="{% url 'personas:lista' %}">Familiares</a>
     </nav>
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}
