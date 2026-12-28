@@ -6,6 +6,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, UpdateView
 
+from comun.vistas import FormularioDelUsuario
+
 from .forms import PersonaForm, PlantillaForm, RecordatorioForm
 from .mensajes import CAMPOS, PLANTILLA, enlace, redactar
 from .models import Persona
@@ -16,13 +18,13 @@ def lista(request):
         request,
         "personas/lista.html",
         {
-            "personas": Persona.objects.activas().con_detalle(),
-            "archivadas": Persona.objects.archivadas(),
+            "personas": Persona.objects.de(request.user).activas().con_detalle(),
+            "archivadas": Persona.objects.de(request.user).archivadas(),
         },
     )
 
 
-class Crear(SuccessMessageMixin, CreateView):
+class Crear(FormularioDelUsuario, SuccessMessageMixin, CreateView):
     model = Persona
     form_class = PersonaForm
     template_name = "personas/formulario.html"
@@ -30,7 +32,7 @@ class Crear(SuccessMessageMixin, CreateView):
     success_message = "Agregaste a %(nombre)s."
 
 
-class Editar(SuccessMessageMixin, UpdateView):
+class Editar(FormularioDelUsuario, SuccessMessageMixin, UpdateView):
     model = Persona
     form_class = PersonaForm
     template_name = "personas/formulario.html"
@@ -40,7 +42,7 @@ class Editar(SuccessMessageMixin, UpdateView):
 
 @require_POST
 def archivar(request, pk):
-    persona = get_object_or_404(Persona, pk=pk)
+    persona = get_object_or_404(Persona.objects.de(request.user), pk=pk)
     persona.archivar()
     messages.success(request, f"Archivaste a {persona}.")
     return redirect("personas:lista")
@@ -48,7 +50,7 @@ def archivar(request, pk):
 
 @require_POST
 def restaurar(request, pk):
-    persona = get_object_or_404(Persona, pk=pk)
+    persona = get_object_or_404(Persona.objects.de(request.user), pk=pk)
     persona.restaurar()
     messages.success(request, f"Restauraste a {persona}.")
     return redirect("personas:lista")
@@ -56,7 +58,7 @@ def restaurar(request, pk):
 
 def recordar(request, pk):
     """Muestra el mensaje para revisarlo y, al confirmar, abre WhatsApp con él escrito."""
-    persona = get_object_or_404(Persona.objects.con_detalle(), pk=pk)
+    persona = get_object_or_404(Persona.objects.de(request.user).con_detalle(), pk=pk)
     if not persona.whatsapp:
         messages.warning(request, f"Agrega el WhatsApp de {persona} para poder escribirle.")
         return redirect("personas:editar", pk=pk)

@@ -13,15 +13,21 @@ from tarjetas.models import Tarjeta
 
 
 @pytest.fixture
-def tarjeta(db, hoy):
+def tarjeta(ana, hoy):
     return Tarjeta.objects.create(
-        alias="Casa", banco="Banco A", cupo=1500, dia_corte=15, dia_pago=5, avanza_al_facturar=True
+        dueno=ana,
+        alias="Casa",
+        banco="Banco A",
+        cupo=1500,
+        dia_corte=15,
+        dia_pago=5,
+        avanza_al_facturar=True,
     )
 
 
 @pytest.fixture
-def rosa(db):
-    return Persona.objects.create(nombre="Rosa")
+def rosa(ana):
+    return Persona.objects.create(dueno=ana, nombre="Rosa")
 
 
 @pytest.fixture

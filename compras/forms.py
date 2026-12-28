@@ -25,12 +25,12 @@ class CompraForm(forms.ModelForm):
         ]
         widgets = {"fecha": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        # Solo las activas, más la que ya tuviera la compra aunque se haya archivado.
+        # Solo las propias y activas, más la que ya tuviera la compra aunque se haya archivado.
         for campo, modelo in (("tarjeta", Tarjeta), ("persona", Persona)):
             actual = getattr(self.instance, f"{campo}_id")
-            self.fields[campo].queryset = modelo.objects.filter(
+            self.fields[campo].queryset = modelo.objects.de(usuario).filter(
                 Q(archivada_en__isnull=True) | Q(pk=actual)
             )
         self.fields["persona"].empty_label = "Yo"

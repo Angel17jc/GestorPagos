@@ -6,8 +6,13 @@ from django.utils import timezone
 
 
 @pytest.fixture
-def sesion(client, db):
-    client.force_login(get_user_model().objects.create_user("ana"))
+def ana(db):
+    return get_user_model().objects.create_user("ana")
+
+
+@pytest.fixture
+def sesion(client, ana):
+    client.force_login(ana)
     return client
 
 

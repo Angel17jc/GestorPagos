@@ -42,6 +42,11 @@ class Movimiento(models.Model):
         self.save(update_fields=["anulado_en"])
 
 
+class PagoTarjetaQuerySet(models.QuerySet):
+    def de(self, usuario):
+        return self.filter(tarjeta__dueno=usuario)
+
+
 class PagoTarjeta(Movimiento):
     """Lo que se le paga al banco."""
 
@@ -54,6 +59,8 @@ class PagoTarjeta(Movimiento):
         validators=[MinValueValidator(Decimal("0"))],
         help_text="La parte del pago que no corresponde a tus compras. Si no hay, deja 0.",
     )
+
+    objects = PagoTarjetaQuerySet.as_manager()
 
     class Meta(Movimiento.Meta):
         constraints = [
@@ -73,10 +80,17 @@ class PagoTarjeta(Movimiento):
         return self.monto - self.cargos
 
 
+class CobroQuerySet(models.QuerySet):
+    def de(self, usuario):
+        return self.filter(persona__dueno=usuario)
+
+
 class Cobro(Movimiento):
     """Lo que devuelve un familiar."""
 
     persona = models.ForeignKey(Persona, on_delete=models.PROTECT, related_name="cobros")
+
+    objects = CobroQuerySet.as_manager()
 
     class Meta(Movimiento.Meta):
         constraints = [

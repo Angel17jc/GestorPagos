@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.functional import cached_property
 
 from comun.archivable import Archivable, ArchivableQuerySet
+from comun.dueno import ConDueno, ConDuenoQuerySet
 from pagos.saldos import Deuda, calcular_saldos
 
 from .ciclos import Ciclo, calcular_ciclo, entra_en, sumar_meses
@@ -24,13 +25,13 @@ def validar_sin_numero_de_tarjeta(texto):
         raise ValidationError("No escribas el número de la tarjeta. Usa un nombre.")
 
 
-class TarjetaQuerySet(ArchivableQuerySet):
+class TarjetaQuerySet(ConDuenoQuerySet, ArchivableQuerySet):
     def con_detalle(self):
         """Trae todo lo que hace falta para calcular fechas y saldos sin más consultas."""
         return self.prefetch_related("estados", "pagos", "compras__cuotas")
 
 
-class Tarjeta(Archivable):
+class Tarjeta(ConDueno, Archivable):
     """Tarjeta de crédito. A propósito, no guarda ni su número ni sus códigos."""
 
     DEUDA_INICIAL = "inicial"
@@ -67,9 +68,9 @@ class Tarjeta(Archivable):
         ordering = [Lower("alias")]
         constraints = [
             models.UniqueConstraint(
+                "dueno",
                 Lower("alias"),
-                name="tarjeta_alias_unico",
-                violation_error_message="Ya tienes una tarjeta con ese alias, activa o archivada.",
+                name="tarjeta_alias_unico_por_dueno",
             ),
             models.CheckConstraint(condition=models.Q(cupo__gt=0), name="tarjeta_cupo_positivo"),
             models.CheckConstraint(

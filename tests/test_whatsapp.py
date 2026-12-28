@@ -17,15 +17,15 @@ HOY = date(2027, 1, 10)
 
 
 @pytest.fixture
-def tarjeta(db, hoy):
+def tarjeta(ana, hoy):
     return Tarjeta.objects.create(
-        alias="Casa", banco="Banco A", cupo=1500, dia_corte=15, dia_pago=5
+        dueno=ana, alias="Casa", banco="Banco A", cupo=1500, dia_corte=15, dia_pago=5
     )
 
 
 @pytest.fixture
-def rosa(db):
-    return Persona.objects.create(nombre="Rosa", whatsapp="+593990000000")
+def rosa(ana):
+    return Persona.objects.create(dueno=ana, nombre="Rosa", whatsapp="+593990000000")
 
 
 @pytest.fixture

@@ -31,6 +31,14 @@ fix: corregir la fecha de pago en febrero
 docs: explicar la instalación
 ```
 
+## Datos de cada cuenta
+
+Toda consulta en una vista empieza por `.de(request.user)`, o hereda de `DelUsuario`
+si es una vista genérica. Lo ajeno responde 404.
+
+`tests/test_aislamiento.py` recorre todas las direcciones con identificador. Si agregas
+una con un parámetro nuevo, añádelo a `VALORES`.
+
 ## Datos
 
 Nunca subas datos reales: ni en el código, ni en las pruebas, ni en capturas o

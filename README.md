@@ -36,6 +36,9 @@ pagado. GestorPagos distingue entre cuota **facturada**, **pagada al banco** y
 La aplicación no guarda números de tarjeta ni códigos de seguridad. Este
 repositorio solo contiene datos inventados.
 
+Cada cuenta accede únicamente a sus propios datos, y el panel de administración
+solo gestiona cuentas: no muestra tarjetas, deudas ni pagos.
+
 ## Instalación
 
 Necesitas [uv](https://docs.astral.sh/uv/) y [Docker](https://www.docker.com/).
@@ -87,7 +90,7 @@ uv run pytest
 
 ## Limitaciones
 
-- Está pensada para una sola persona. Los familiares no tienen acceso.
+- Cada cuenta ve solo lo suyo. Los familiares no tienen acceso.
 - Un pago no se puede asignar a una compra concreta.
 - No contempla meses de gracia en las compras diferidas.
 

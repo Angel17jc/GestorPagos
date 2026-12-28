@@ -17,6 +17,18 @@ class TarjetaForm(forms.ModelForm):
             "avanza_al_facturar",
         ]
 
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.dueno = usuario
+
+    def clean_alias(self):
+        alias = self.cleaned_data["alias"]
+        # Django no comprueba aquí la restricción de la base: incluye al dueño, que no se edita.
+        otras = Tarjeta.objects.de(self.instance.dueno).exclude(pk=self.instance.pk)
+        if otras.filter(alias__iexact=alias).exists():
+            raise forms.ValidationError("Ya tienes una tarjeta con ese alias, activa o archivada.")
+        return alias
+
 
 class EstadoDeCuentaForm(forms.ModelForm):
     class Meta:

@@ -16,6 +16,9 @@ MAXIMO_CUOTAS = 60
 
 
 class CompraQuerySet(models.QuerySet):
+    def de(self, usuario):
+        return self.filter(tarjeta__dueno=usuario)
+
     def con_detalle(self):
         """Trae todo lo que hace falta para calcular cuotas y saldos sin más consultas.
 
@@ -105,6 +108,8 @@ class Compra(models.Model):
     @transaction.atomic
     def guardar_con_cuotas(self):
         """Guarda la compra y rehace sus cuotas a partir del precio."""
+        if self.persona is not None and self.persona.dueno_id != self.tarjeta.dueno_id:
+            raise ValueError("La tarjeta y el familiar pertenecen a cuentas distintas.")
         self.save()
         self.cuotas.all().delete()
         if self.valor_cuota is not None:
