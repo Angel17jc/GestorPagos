@@ -1,0 +1,27 @@
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#f4f6f8, #11161c);
+  --superficie: light-dark(#ffffff, #1a2129);
+  --texto: light-dark(#17202a, #e8edf2);
+  --borde: light-dark(#d5dce3, #313c47);
+  --acento: light-dark(#0b6b57, #4fc3a5);
+  --sobre-acento: light-dark(#ffffff, #0d1f1a);
+  --error: light-dark(#a3261b, #ff9d92);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 1rem/1.5 system-ui, sans-serif; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.15rem; margin-top: 0; }
+.barra { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1.25rem; background: var(--superficie); border-bottom: 1px solid var(--borde); }
+.marca { color: var(--acento); font-weight: 700; text-decoration: none; }
+.contenido { max-width: 64rem; margin: 0 auto; padding: 1.25rem; }
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: .75rem; padding: 1.25rem; }
+.acceso { max-width: 24rem; margin: 12vh auto 0; }
+.acceso h1 { margin-top: 0; }
+label { display: block; margin: .75rem 0 .25rem; font-weight: 600; }
+input { width: 100%; padding: .6rem; font: inherit; color: inherit; background: var(--fondo); border: 1px solid var(--borde); border-radius: .5rem; }
+.boton { padding: .6rem 1rem; font: inherit; font-weight: 600; color: var(--sobre-acento); background: var(--acento); border: 1px solid var(--acento); border-radius: .5rem; cursor: pointer; }
+.acceso .boton { width: 100%; margin-top: 1.25rem; }
+.boton.secundario { color: var(--texto); background: transparent; border-color: var(--borde); }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.aviso { color: var(--error); }
