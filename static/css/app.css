@@ -24,6 +24,8 @@ label { display: block; margin: .75rem 0 .25rem; font-weight: 600; }
 input:not([type="checkbox"]), select, textarea { width: 100%; padding: .6rem; font: inherit; color: inherit; background: var(--fondo); border: 1px solid var(--borde); border-radius: .5rem; }
 .boton { display: inline-block; text-decoration: none; padding: .6rem 1rem; font: inherit; font-weight: 600; color: var(--sobre-acento); background: var(--acento); border: 1px solid var(--acento); border-radius: .5rem; cursor: pointer; }
 .acceso .boton { width: 100%; margin-top: 1.25rem; }
+.acceso .casilla { display: flex; align-items: center; gap: .5rem; margin: .75rem 0 0; }
+.acceso .casilla label { margin: 0; font-weight: 400; }
 .boton.secundario { color: var(--texto); background: transparent; border-color: var(--borde); }
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
 .aviso { color: var(--error); }
@@ -79,6 +81,15 @@ summary { cursor: pointer; }
 .meses td { padding: .3rem 0; }
 .meses .numero { text-align: right; white-space: nowrap; padding-left: .75rem; padding-right: 0; }
 .meses .pista { width: 100%; border-left: 1px solid var(--borde); }
-.dato { display: block; height: 14px; background: var(--dato); border-radius: 0 4px 4px 0; }
+.dato { display: block; background: var(--dato); border-radius: 0 4px 4px 0; }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (forced-colors: active) { .dato { background: CanvasText; forced-color-adjust: none; } }
+.qr { display: block; width: 14rem; max-width: 100%; margin: 1rem auto; background: #ffffff; border-radius: .5rem; }
+.enlace { width: 100%; font-family: ui-monospace, monospace; }
+.panel { padding: 1rem 0; border-top: 1px solid var(--borde); }
+.panel p { margin: .25rem 0 .75rem; }
+.desplazable { overflow-x: auto; }
+.desplazable table { width: 100%; border-collapse: collapse; }
+.desplazable th, .desplazable td { padding: .4rem .75rem .4rem 0; text-align: left; border-bottom: 1px solid var(--borde); }
+pre { overflow-x: auto; }
+.codigos { padding: 1rem; columns: 2; font-size: 1.1rem; background: var(--fondo); border-radius: .5rem; }

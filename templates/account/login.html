@@ -5,12 +5,15 @@
   <h1>GestorPagos</h1>
   <form method="post">
     {% csrf_token %}
-    {% if form.errors %}<p class="aviso" role="alert">El usuario o la contraseña no son correctos.</p>{% endif %}
-    <label for="{{ form.username.id_for_label }}">Usuario</label>
-    {{ form.username }}
+    {{ form.non_field_errors }}
+    {{ form.login.errors }}
+    <label for="{{ form.login.id_for_label }}">Usuario</label>
+    {{ form.login }}
+    {{ form.password.errors }}
     <label for="{{ form.password.id_for_label }}">Contraseña</label>
     {{ form.password }}
-    <input type="hidden" name="next" value="{{ next }}">
+    {% if form.remember %}<p class="casilla">{{ form.remember }} <label for="{{ form.remember.id_for_label }}">Mantener la sesión abierta</label></p>{% endif %}
+    {{ redirect_field }}
     <button class="boton" type="submit">Entrar</button>
   </form>
 </section>

@@ -1,8 +1,16 @@
 from datetime import date
 
 import pytest
+from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
+from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
 from django.contrib.auth import get_user_model
 from django.utils import timezone
+
+
+@pytest.fixture(autouse=True)
+def contrasenas_rapidas(settings):
+    """El cifrado real es lento a propósito, y las pruebas inician sesión cientos de veces."""
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
 @pytest.fixture
@@ -25,3 +33,16 @@ def hoy(monkeypatch):
 
     fijar(date(2027, 1, 10))
     return fijar
+
+
+@pytest.fixture
+def con_dos_pasos():
+    """Activa la verificación en dos pasos y devuelve el secreto para generar códigos."""
+
+    def activar(usuario):
+        secreto = generate_totp_secret()
+        TOTP.activate(usuario, secreto)
+        RecoveryCodes.activate(usuario)
+        return secreto
+
+    return activar

@@ -50,12 +50,15 @@ def rutas(resolver=None, prefijo=""):
             if patron.app_name != "admin":
                 espacio = f"{patron.namespace}:" if patron.namespace else ""
                 yield from rutas(patron, prefijo + espacio)
-        else:
+        # Las de allauth solo actúan sobre quien inició sesión y tienen sus propias pruebas.
+        elif not patron.callback.__module__.startswith("allauth."):
             yield prefijo + patron.name, list(patron.pattern.converters)
 
 
-CON_ID = [(nombre, parametros) for nombre, parametros in rutas() if parametros]
-SIN_ID = [nombre for nombre, parametros in rutas() if not parametros and nombre != "logout"]
+# No abren datos de una cuenta: sus permisos se comprueban en test_seguridad.py.
+INVITACIONES = {"cuentas:aceptar", "cuentas:anular_invitacion", "cuentas:invitaciones"}
+CON_ID = [(n, parametros) for n, parametros in rutas() if parametros and n not in INVITACIONES]
+SIN_ID = [n for n, parametros in rutas() if not parametros and n not in INVITACIONES]
 
 
 def direcciones(nombre, parametros):
@@ -161,7 +164,8 @@ def test_dos_cuentas_pueden_repetir_nombres(sesion, ana, bea):
     assert Persona.objects.de(ana).count() == Tarjeta.objects.de(ana).count() == 1
 
 
-def test_la_administracion_solo_gestiona_cuentas(admin_client, bea):
+def test_la_administracion_solo_gestiona_cuentas(admin_client, admin_user, con_dos_pasos, bea):
+    con_dos_pasos(admin_user)
     assert set(admin.site._registry) == {get_user_model(), Group}
     url = reverse("admin:cuentas_usuario_delete", args=[bea.pk])
     assert admin_client.post(url, {"post": "yes"}).status_code == 403

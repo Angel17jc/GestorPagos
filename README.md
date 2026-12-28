@@ -39,6 +39,8 @@ repositorio solo contiene datos inventados.
 Cada cuenta accede únicamente a sus propios datos, y el panel de administración
 solo gestiona cuentas: no muestra tarjetas, deudas ni pagos.
 
+El inicio de sesión limita los intentos fallidos y admite verificación en dos pasos.
+
 ## Instalación
 
 Necesitas [uv](https://docs.astral.sh/uv/) y [Docker](https://www.docker.com/).
@@ -55,6 +57,21 @@ Necesitas [uv](https://docs.astral.sh/uv/) y [Docker](https://www.docker.com/).
    ```
 
 3. Abre <http://127.0.0.1:8010>.
+
+### Cuentas y acceso
+
+No hay registro público. La primera cuenta se crea con `createsuperuser`; las demás, con una
+invitación de un solo uso desde **Cuenta → Invitaciones**. Para invitar y administrar cuentas hace
+falta activar la verificación en dos pasos.
+
+Si alguien pierde el teléfono y sus códigos de recuperación:
+
+```bash
+uv run python manage.py quitar_dos_pasos <usuario>
+```
+
+La verificación en dos pasos se cifra con `SECRET_KEY`. Al cambiarla, deja la anterior en
+`SECRET_KEY_FALLBACKS`.
 
 ### Copias de seguridad
 
