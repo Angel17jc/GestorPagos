@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Estado de cuenta{% endblock %}
+{% block contenido %}
+<section class="tarjeta formulario">
+  <h1>Estado de cuenta</h1>
+  <p class="tenue">{{ tarjeta.alias }} · {{ form.instance.periodo|date:"F \d\e Y" }}</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="acciones">
+      <button class="boton" type="submit">Guardar</button>
+      <a class="boton secundario" href="{% url 'tarjetas:estados' tarjeta.pk %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -8,9 +8,13 @@
   {% else %}
   <p>${{ tarjeta.disponible|floatformat:"2g" }} disponibles</p>
   {% endif %}
-  <p class="tenue">Corte: día {{ tarjeta.dia_corte }} · Pago: día {{ tarjeta.dia_pago }}</p>
+  {% with pago=tarjeta.ciclo_por_pagar estado=tarjeta.estado_por_pagar %}
+  <p>Próximo pago: <strong>{{ pago.pago|date:"j \d\e F" }}</strong>{% if estado.total is not None %} · ${{ estado.total|floatformat:"2g" }}{% endif %}{% if estado.minimo is not None %} <span class="tenue">(mínimo ${{ estado.minimo|floatformat:"2g" }})</span>{% endif %}</p>
+  {% endwith %}
+  <p class="tenue">Próximo corte: {{ tarjeta.ciclo_abierto.corte|date:"j \d\e F" }}</p>
   {% if tarjeta.avanza_al_facturar %}<p class="tenue">La cuota avanza sola, aunque no se haya pagado</p>{% endif %}
   <div class="acciones">
+    <a class="boton secundario" href="{% url 'tarjetas:estados' tarjeta.pk %}" aria-label="Estados de cuenta de {{ tarjeta.alias }}">Estados</a>
     <a class="boton secundario" href="{% url 'tarjetas:editar' tarjeta.pk %}" aria-label="Editar {{ tarjeta.alias }}">Editar</a>
     <form method="post" action="{% url 'tarjetas:archivar' tarjeta.pk %}">
       {% csrf_token %}
