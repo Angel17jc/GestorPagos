@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}{% if object %}Editar compra{% else %}Agregar compra{% endif %}{% endblock %}
+{% block contenido %}
+<section class="tarjeta formulario">
+  <h1>{% if object %}Editar compra{% else %}Agregar compra{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div>{{ form.descripcion.as_field_group }}</div>
+    <div>{{ form.tarjeta.as_field_group }}</div>
+    <div>{{ form.persona.as_field_group }}</div>
+    <div>{{ form.fecha.as_field_group }}</div>
+    <div>{{ form.monto.as_field_group }}</div>
+    <div>{{ form.num_cuotas.as_field_group }}</div>
+    <div>{{ form.valor_cuota.as_field_group }}</div>
+    <details class="separado"{% if object.cuotas_pagadas or object.cuotas_reembolsadas or form.cuotas_pagadas.errors or form.cuotas_reembolsadas.errors %} open{% endif %}>
+      <summary>La compra ya estaba en marcha</summary>
+      <div>{{ form.cuotas_pagadas.as_field_group }}</div>
+      <div>{{ form.cuotas_reembolsadas.as_field_group }}</div>
+    </details>
+    <div class="acciones">
+      <button class="boton" type="submit">Guardar</button>
+      <a class="boton secundario" href="{% if object %}{% url 'compras:detalle' object.pk %}{% else %}{% url 'compras:lista' %}{% endif %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

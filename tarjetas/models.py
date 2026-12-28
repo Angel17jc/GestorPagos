@@ -1,4 +1,5 @@
 import re
+from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
 
@@ -73,8 +74,7 @@ class Tarjeta(Archivable):
 
     @property
     def ocupado(self):
-        # Las compras y los pagos se sumarán aquí (issues #5 y #6).
-        return self.saldo_inicial
+        return self.saldo_inicial + sum(compra.deuda_banco for compra in self.compras.all())
 
     @property
     def disponible(self):
@@ -117,6 +117,14 @@ class Tarjeta(Archivable):
         """Ciclo cuya fecha máxima de pago es la más próxima, hoy incluido."""
         hoy = timezone.localdate()
         return self._primer_ciclo(hoy, lambda ciclo: ciclo.pago >= hoy)
+
+    def cuotas_por_periodo(self):
+        """Suma de las cuotas registradas que entran en cada corte."""
+        totales = defaultdict(Decimal)
+        for compra in self.compras.all():
+            for cuota in compra.cuotas.all():
+                totales[cuota.periodo] += cuota.monto
+        return totales
 
     @property
     def estado_por_pagar(self):
