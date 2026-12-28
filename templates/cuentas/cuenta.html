@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Cuenta{% endblock %}
+{% block contenido %}
+<section class="tarjeta formulario">
+  <h1>Tu cuenta</h1>
+  <p class="tenue">Entraste como {{ user.username }}.</p>
+  <div class="panel">
+    <h2>Verificación en dos pasos</h2>
+    {% if dos_pasos %}<p>✓ Activada.</p>{% else %}<p class="aviso">⚠ Sin activar. Con ella, saber tu contraseña no basta para entrar.</p>{% endif %}
+    <a class="boton{% if dos_pasos %} secundario{% endif %}" href="{% url 'mfa_index' %}">{% if dos_pasos %}Administrar{% else %}Activar{% endif %}</a>
+  </div>
+  <div class="panel">
+    <h2>Contraseña</h2>
+    <p>Al cambiarla se cierran tus demás sesiones.</p>
+    <a class="boton secundario" href="{% url 'account_change_password' %}">Cambiar contraseña</a>
+  </div>
+  <div class="panel">
+    <h2>Sesiones abiertas</h2>
+    <p>Mira dónde has entrado y cierra las demás sesiones.</p>
+    <a class="boton secundario" href="{% url 'usersessions_list' %}">Ver sesiones</a>
+  </div>
+  {% if administra %}
+  <div class="panel">
+    <h2>Administración</h2>
+    <div class="acciones">
+      <a class="boton secundario" href="{% url 'cuentas:invitaciones' %}">Invitaciones</a>
+      <a class="boton secundario" href="{% url 'admin:index' %}">Panel de cuentas</a>
+    </div>
+  </div>
+  {% elif user.is_staff %}
+  <div class="panel"><h2>Administración</h2><p>Activa la verificación en dos pasos para invitar a otras personas y administrar cuentas.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

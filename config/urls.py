@@ -1,11 +1,12 @@
 from django.contrib import admin
-from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("entrar/", auth_views.LoginView.as_view(redirect_authenticated_user=True), name="login"),
-    path("salir/", auth_views.LogoutView.as_view(), name="logout"),
+    path("cuenta/", include("cuentas.urls")),
+    path("cuenta/", include("allauth.account.urls")),
+    path("cuenta/2fa/", include("allauth.mfa.urls")),
+    path("cuenta/sesiones/", include("allauth.usersessions.urls")),
     path("compras/", include("compras.urls")),
     path("familiares/", include("personas.urls")),
     path("pagos/", include("pagos.urls")),

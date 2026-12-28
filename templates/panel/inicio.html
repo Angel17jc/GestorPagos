@@ -76,7 +76,7 @@
       {% for mes in meses %}
       <tr>
         <th scope="row">{{ mes.periodo|date:"M Y" }}</th>
-        <td class="pista">{% if mes.ancho %}<span class="dato" style="width: {{ mes.ancho }}%"></span>{% endif %}</td>
+        <td class="pista">{% if mes.ancho %}<svg class="dato" width="{{ mes.ancho }}%" height="14" aria-hidden="true"></svg>{% endif %}</td>
         <td class="numero">${{ mes.total|floatformat:"2g" }}</td>
         <td class="numero tenue">${{ mes.de_familiares|floatformat:"2g" }}</td>
       </tr>

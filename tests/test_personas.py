@@ -93,4 +93,4 @@ def test_la_base_de_datos_rechaza_telefonos_sin_formato(rosa):
 
 
 def test_exige_sesion(client):
-    assert client.get(reverse("personas:lista")).url.startswith(reverse("login"))
+    assert client.get(reverse("personas:lista")).url.startswith(reverse("account_login"))

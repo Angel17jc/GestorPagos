@@ -121,4 +121,4 @@ def test_inicio_muestra_solo_las_activas(sesion, tarjeta):
 @pytest.mark.parametrize("nombre", ["lista", "crear"])
 def test_exige_sesion(client, nombre):
     respuesta = client.get(reverse(f"tarjetas:{nombre}"))
-    assert respuesta.url.startswith(reverse("login"))
+    assert respuesta.url.startswith(reverse("account_login"))

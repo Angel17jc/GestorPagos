@@ -16,8 +16,9 @@
       <a href="{% url 'tarjetas:lista' %}">Tarjetas</a>
       <a href="{% url 'personas:lista' %}">Familiares</a>
       <a href="{% url 'pagos:lista' %}">Pagos</a>
+      <a href="{% url 'cuentas:cuenta' %}">Cuenta</a>
     </nav>
-    <form method="post" action="{% url 'logout' %}">
+    <form method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}
       <button class="boton secundario" type="submit">Salir</button>
     </form>

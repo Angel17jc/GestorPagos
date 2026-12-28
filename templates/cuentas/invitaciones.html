@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Invitaciones{% endblock %}
+{% block contenido %}
+<section class="tarjeta formulario">
+  <h1>Invitaciones</h1>
+  {% if enlace %}
+  <div class="panel">
+    <h2>Enlace para {{ nueva.para }}</h2>
+    <p>Cópialo ahora: no se volverá a mostrar. Sirve una sola vez y caduca el {{ nueva.caduca_en|date:"j \d\e F" }}.</p>
+    <input class="enlace" type="text" readonly value="{{ enlace }}" aria-label="Enlace de invitación">
+  </div>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="acciones">
+      <button class="boton" type="submit">Crear invitación</button>
+      <a class="boton secundario" href="{% url 'cuentas:cuenta' %}">Volver</a>
+    </div>
+  </form>
+  {% if invitaciones %}
+  <h2 class="separado">Sin usar</h2>
+  <ul class="filas">
+    {% for invitacion in invitaciones %}
+    <li>
+      <span>{{ invitacion.para }} <span class="tenue">· caduca el {{ invitacion.caduca_en|date:"j \d\e F" }}</span></span>
+      <form method="post" action="{% url 'cuentas:anular_invitacion' invitacion.pk %}">
+        {% csrf_token %}
+        <button class="boton secundario" type="submit" aria-label="Anular la invitación para {{ invitacion.para }}">Anular</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}
