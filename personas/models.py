@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils import timezone
 from django.utils.functional import cached_property
 
 from comun.archivable import Archivable, ArchivableQuerySet
@@ -72,6 +73,20 @@ class Persona(Archivable):
                 for compra in self.compras.all()
                 for cuota in compra.cuotas.all()
                 if cuota.facturada
+            ),
+            Decimal("0"),
+        )
+
+    @property
+    def atrasado(self):
+        """Lo que no devolvió antes de la fecha máxima para pagarle al banco."""
+        hoy = timezone.localdate()
+        return sum(
+            (
+                cuota.pendiente_persona
+                for compra in self.compras.all()
+                for cuota in compra.cuotas.all()
+                if cuota.ciclo.pago < hoy
             ),
             Decimal("0"),
         )

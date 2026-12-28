@@ -1,14 +1,5 @@
 <article class="tarjeta">
-  <h2>{{ tarjeta.alias }}</h2>
-  <p class="tenue">{{ tarjeta.banco }}</p>
-  <progress max="100" value="{% if tarjeta.excedido %}100{% else %}{{ tarjeta.porcentaje_ocupado }}{% endif %}" aria-label="Cupo ocupado"></progress>
-  <p><strong>${{ tarjeta.ocupado|floatformat:"2g" }}</strong> ocupados de ${{ tarjeta.cupo|floatformat:"2g" }}</p>
-  {% if tarjeta.excedido %}
-  <p class="aviso">Cupo superado en ${{ tarjeta.excedido|floatformat:"2g" }}</p>
-  {% else %}
-  <p>${{ tarjeta.disponible|floatformat:"2g" }} disponibles</p>
-  {% endif %}
-  {% if tarjeta.saldos.a_favor %}<p>Saldo a favor: ${{ tarjeta.saldos.a_favor|floatformat:"2g" }}</p>{% endif %}
+  {% include "tarjetas/_cupo.html" %}
   {% if tarjeta.facturado_pendiente %}<p class="aviso">Facturado sin pagar: ${{ tarjeta.facturado_pendiente|floatformat:"2g" }}</p>{% endif %}
   {% with pago=tarjeta.ciclo_por_pagar estado=tarjeta.estado_por_pagar %}
   <p>Próximo pago: <strong>{{ pago.pago|date:"j \d\e F" }}</strong>{% if estado.total is not None %} · ${{ estado.total|floatformat:"2g" }}{% endif %}{% if estado.minimo is not None %} <span class="tenue">(mínimo ${{ estado.minimo|floatformat:"2g" }})</span>{% endif %}</p>
