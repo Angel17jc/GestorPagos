@@ -1,0 +1,10 @@
+<h2>{{ tarjeta.alias }}</h2>
+<p class="tenue">{{ tarjeta.banco }}</p>
+<progress max="100" value="{% if tarjeta.excedido %}100{% else %}{{ tarjeta.porcentaje_ocupado }}{% endif %}" aria-label="Cupo ocupado"></progress>
+<p><strong>${{ tarjeta.ocupado|floatformat:"2g" }}</strong> ocupados de ${{ tarjeta.cupo|floatformat:"2g" }}</p>
+{% if tarjeta.excedido %}
+<p class="aviso">Cupo superado en ${{ tarjeta.excedido|floatformat:"2g" }}</p>
+{% else %}
+<p>${{ tarjeta.disponible|floatformat:"2g" }} disponibles</p>
+{% endif %}
+{% if tarjeta.saldos.a_favor %}<p>Saldo a favor: ${{ tarjeta.saldos.a_favor|floatformat:"2g" }}</p>{% endif %}

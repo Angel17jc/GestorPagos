@@ -164,10 +164,52 @@ class Tarjeta(Archivable):
                 totales[cuota.periodo] += cuota.monto
         return totales
 
+    def _estado(self, periodo):
+        return next((e for e in self.estados.all() if e.periodo == periodo), None)
+
     @property
     def estado_por_pagar(self):
-        periodo = self.ciclo_por_pagar.periodo
-        return next((e for e in self.estados.all() if e.periodo == periodo), None)
+        return self._estado(self.ciclo_por_pagar.periodo)
+
+    def pendiente_de(self, periodo):
+        """Lo que falta pagar de las cuotas registradas que entran en ese corte."""
+        return sum(
+            (
+                cuota.pendiente_banco
+                for compra in self.compras.all()
+                for cuota in compra.cuotas.all()
+                if cuota.periodo == periodo
+            ),
+            Decimal("0"),
+        )
+
+    def pendiente_segun_banco(self, periodo):
+        """El total que informó el banco menos lo pagado desde ese corte, o None si no se anotó."""
+        estado = self._estado(periodo)
+        if estado is None or estado.total is None:
+            return None
+        pagado = sum(
+            (p.monto for p in self.pagos.all() if not p.anulado and p.fecha >= estado.fecha_corte),
+            Decimal("0"),
+        )
+        return max(estado.total - pagado, Decimal("0"))
+
+    @property
+    def vencido(self):
+        """Lo que sigue sin pagarse aunque ya pasó su fecha máxima de pago."""
+        hoy = timezone.localdate()
+        cuotas = sum(
+            (
+                cuota.pendiente_banco
+                for compra in self.compras.all()
+                for cuota in compra.cuotas.all()
+                if cuota.ciclo.pago < hoy
+            ),
+            Decimal("0"),
+        )
+        # El banco arrastra lo impago al siguiente total: basta con mirar el último vencido.
+        anterior = sumar_meses(self.ciclo_por_pagar.periodo, -1)
+        return max(cuotas, self.pendiente_segun_banco(anterior) or Decimal("0"))
 
 
 class EstadoDeCuenta(models.Model):

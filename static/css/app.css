@@ -6,6 +6,7 @@
   --borde: light-dark(#d5dce3, #313c47);
   --acento: light-dark(#0b6b57, #4fc3a5);
   --sobre-acento: light-dark(#ffffff, #0d1f1a);
+  --dato: light-dark(#008566, #2fa98b);
   --tenue: light-dark(#55626e, #a3b0bc);
   --error: light-dark(#a3261b, #ff9d92);
 }
@@ -64,3 +65,20 @@ summary { cursor: pointer; }
   .filas li:has(.acciones) { flex-direction: column; align-items: stretch; }
   .filas .acciones { justify-content: flex-start; }
 }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.cifras p { margin: 0; }
+.cifras .valor { font-size: 1.6rem; font-weight: 700; }
+.bloques { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 1rem; align-items: start; margin-bottom: 1rem; }
+.bloques .filas, .alerta .filas { margin: 0; }
+.bloques .filas li:last-child, .alerta .filas li:last-child { border-bottom: 0; }
+.bloques .monto { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.alerta { border-color: var(--error); margin-bottom: 1rem; }
+.meses { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.meses th { font-weight: 400; text-align: left; white-space: nowrap; padding: .3rem .75rem .3rem 0; }
+.meses thead th { color: var(--tenue); font-size: .85rem; }
+.meses td { padding: .3rem 0; }
+.meses .numero { text-align: right; white-space: nowrap; padding-left: .75rem; padding-right: 0; }
+.meses .pista { width: 100%; border-left: 1px solid var(--borde); }
+.dato { display: block; height: 14px; background: var(--dato); border-radius: 0 4px 4px 0; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) { .dato { background: CanvasText; forced-color-adjust: none; } }

@@ -1,13 +1,102 @@
 {% extends "base.html" %}
 {% block contenido %}
 <h1>Hola, {{ user.get_short_name|default:user.username }}</h1>
-{% if tarjetas %}
-<div class="rejilla">{% for tarjeta in tarjetas %}{% include "tarjetas/_tarjeta.html" %}{% endfor %}</div>
-{% else %}
+{% if not vencimientos and not deudores %}
 <section class="tarjeta">
   <h2>Aún no hay tarjetas</h2>
   <p>Agrega la primera para ver su cupo y sus fechas.</p>
   <a class="boton" href="{% url 'tarjetas:crear' %}">Agregar tarjeta</a>
 </section>
+{% else %}
+{% if vencidas %}
+<section class="tarjeta alerta" aria-labelledby="titulo-vencido">
+  <h2 id="titulo-vencido" class="aviso">⚠ Pagos vencidos</h2>
+  <ul class="filas">
+    {% for tarjeta in vencidas %}
+    <li>
+      <p><strong>{{ tarjeta.alias }}</strong> · ${{ tarjeta.vencido|floatformat:"2g" }} sin pagar después de la fecha límite</p>
+      <a class="boton" href="{% url 'pagos:pagar_tarjeta' tarjeta.pk %}" aria-label="Registrar el pago vencido de {{ tarjeta.alias }}">Pagar</a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<div class="cifras">
+  <div class="tarjeta"><p class="tenue">Debes a los bancos</p><p class="valor">${{ total_banco|floatformat:"2g" }}</p></div>
+  <div class="tarjeta"><p class="tenue">Te deben tus familiares</p><p class="valor">${{ total_familiares|floatformat:"2g" }}</p></div>
+</div>
+<div class="bloques">
+  <section class="tarjeta" aria-labelledby="titulo-fechas">
+    <h2 id="titulo-fechas">Próximas fechas</h2>
+    <ul class="filas">
+      {% for v in vencimientos %}
+      <li>
+        <div>
+          <p><strong>{{ v.fecha|date:"j \d\e F" }}</strong> <span class="tenue">· {% if v.dias == 0 %}hoy{% elif v.dias == 1 %}mañana{% else %}en {{ v.dias }} días{% endif %}</span></p>
+          <p>{% if v.es_pago %}Pagar{% else %}Corte de{% endif %} {{ v.tarjeta.alias }}</p>
+          {% if v.es_pago and v.monto %}<p class="tenue">{% if v.segun_banco %}Según el banco{% else %}Según tus compras{% endif %}{% if v.minimo is not None %} · mínimo ${{ v.minimo|floatformat:"2g" }}{% endif %}</p>{% endif %}
+        </div>
+        {% if v.es_pago %}<p class="monto">{% if v.monto %}<strong>${{ v.monto|floatformat:"2g" }}</strong>{% else %}<span class="tenue">Nada pendiente</span>{% endif %}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="tarjeta" aria-labelledby="titulo-familiares">
+    <h2 id="titulo-familiares">Quién te debe</h2>
+    {% if deudores %}
+    <ul class="filas">
+      {% for persona in deudores %}
+      <li>
+        <div>
+          <p><strong>{{ persona.nombre }}</strong> · ${{ persona.saldos.total|floatformat:"2g" }}</p>
+          {% if persona.facturado_pendiente %}<p class="tenue">${{ persona.facturado_pendiente|floatformat:"2g" }} ya facturados</p>{% endif %}
+          {% if persona.atrasado %}<p class="aviso">⚠ ${{ persona.atrasado|floatformat:"2g" }} atrasados</p>{% endif %}
+        </div>
+        <a class="boton secundario" href="{% url 'pagos:cobrar_persona' persona.pk %}" aria-label="Registrar un cobro a {{ persona.nombre }}">Cobrar</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>Nadie te debe nada.</p>
+    {% endif %}
+  </section>
+</div>
+<section class="tarjeta" aria-labelledby="titulo-meses">
+  <h2 id="titulo-meses">Lo que pagarás en los próximos meses</h2>
+  {% if hay_cuotas %}
+  <table class="meses">
+    <thead>
+      <tr><th scope="col">Mes de pago</th><th><span class="solo-lector">Gráfico</span></th><th scope="col" class="numero">Total</th><th scope="col" class="numero">De familiares</th></tr>
+    </thead>
+    <tbody>
+      {% for mes in meses %}
+      <tr>
+        <th scope="row">{{ mes.periodo|date:"M Y" }}</th>
+        <td class="pista">{% if mes.ancho %}<span class="dato" style="width: {{ mes.ancho }}%"></span>{% endif %}</td>
+        <td class="numero">${{ mes.total|floatformat:"2g" }}</td>
+        <td class="numero tenue">${{ mes.de_familiares|floatformat:"2g" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="tenue">Solo cuenta las compras registradas y sin pagar.{% if despues %} Después quedan ${{ despues|floatformat:"2g" }}.{% endif %}{% if deuda_inicial %} No incluye ${{ deuda_inicial|floatformat:"2g" }} de deuda inicial, que no tiene fecha.{% endif %}</p>
+  {% else %}
+  <p>No hay cuotas pendientes. <a href="{% url 'compras:lista' %}">Ir a compras</a></p>
+  {% endif %}
+</section>
+{% if tarjetas %}
+<h2 class="separado">Cupo de tus tarjetas</h2>
+<div class="rejilla">
+  {% for tarjeta in tarjetas %}
+  <article class="tarjeta">
+    {% include "tarjetas/_cupo.html" %}
+    <div class="acciones">
+      <a class="boton secundario" href="{% url 'pagos:pagar_tarjeta' tarjeta.pk %}" aria-label="Registrar un pago a {{ tarjeta.alias }}">Pagar</a>
+      <a class="boton secundario" href="{% url 'tarjetas:estados' tarjeta.pk %}" aria-label="Estados de cuenta de {{ tarjeta.alias }}">Estados</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
 {% endif %}
 {% endblock %}
