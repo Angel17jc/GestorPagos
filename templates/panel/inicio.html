@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Hola, {{ user.get_short_name|default:user.username }}</h1>
+<section class="tarjeta">
+  <h2>Aún no hay tarjetas</h2>
+  <p>Aquí verás tus próximos pagos, el cupo ocupado y lo que te deben.</p>
+</section>
+{% endblock %}

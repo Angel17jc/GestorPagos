@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # La protección de ramas exige este nombre: si cambia, hay que actualizarla.
+  calidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: gestorpagos
+          POSTGRES_USER: gestorpagos
+          POSTGRES_PASSWORD: solo-para-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U gestorpagos"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      SECRET_KEY: clave-solo-para-ci-sin-valor-fuera-de-estas-pruebas-0123456789
+      DEBUG: "True"
+      DATABASE_URL: postgres://gestorpagos:solo-para-ci@localhost:5432/gestorpagos
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Análisis de código
+        run: uv run ruff check --output-format=github .
+      - name: Formato
+        run: uv run ruff format --check .
+      - name: Migraciones al día
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Configuración de producción
+        run: uv run python manage.py check --deploy --fail-level ERROR
+        env:
+          DEBUG: "False"
+      - name: Pruebas
+        run: uv run pytest --cov=. --cov-report=term-missing
