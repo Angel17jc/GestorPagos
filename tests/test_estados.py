@@ -12,9 +12,9 @@ ENERO = date(2027, 1, 1)
 
 
 @pytest.fixture
-def tarjeta(db, hoy):
+def tarjeta(ana, hoy):
     return Tarjeta.objects.create(
-        alias="Viajes", banco="Banco Ejemplo", cupo=1500, dia_corte=15, dia_pago=5
+        dueno=ana, alias="Viajes", banco="Banco Ejemplo", cupo=1500, dia_corte=15, dia_pago=5
     )
 
 
@@ -141,9 +141,11 @@ def test_la_base_de_datos_tambien_valida(tarjeta, cambio):
         EstadoDeCuenta.objects.filter(pk=estado.pk).update(**cambio)
 
 
-def test_inicio_no_consulta_de_mas(sesion, tarjeta, django_assert_max_num_queries):
+def test_inicio_no_consulta_de_mas(sesion, ana, tarjeta, django_assert_max_num_queries):
     for n in range(5):
-        Tarjeta.objects.create(alias=f"T{n}", banco="B", cupo=100, dia_corte=1, dia_pago=20)
+        Tarjeta.objects.create(
+            dueno=ana, alias=f"T{n}", banco="B", cupo=100, dia_corte=1, dia_pago=20
+        )
     for otra in Tarjeta.objects.all():
         Compra(
             tarjeta=otra, descripcion="Algo", fecha=date(2026, 12, 1), monto=60, num_cuotas=3

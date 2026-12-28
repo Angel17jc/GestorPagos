@@ -21,6 +21,18 @@ class PersonaForm(forms.ModelForm):
         model = Persona
         fields = ["nombre", "whatsapp"]
 
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.dueno = usuario
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data["nombre"]
+        # Django no comprueba aquí la restricción de la base: incluye al dueño, que no se edita.
+        otras = Persona.objects.de(self.instance.dueno).exclude(pk=self.instance.pk)
+        if otras.filter(nombre__iexact=nombre).exists():
+            raise forms.ValidationError("Ya tienes a alguien con ese nombre, activo o archivado.")
+        return nombre
+
     def clean_whatsapp(self):
         texto = self.cleaned_data["whatsapp"]
         return normalizar(texto) if texto else ""

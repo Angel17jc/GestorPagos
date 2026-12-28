@@ -6,19 +6,20 @@ from django.utils import timezone
 from django.utils.functional import cached_property
 
 from comun.archivable import Archivable, ArchivableQuerySet
+from comun.dueno import ConDueno, ConDuenoQuerySet
 from pagos.saldos import Deuda, calcular_saldos
 
 from .mensajes import calcular_cobro
 from .telefonos import legible
 
 
-class PersonaQuerySet(ArchivableQuerySet):
+class PersonaQuerySet(ConDuenoQuerySet, ArchivableQuerySet):
     def con_detalle(self):
         """Trae todo lo que hace falta para calcular lo que debe sin más consultas."""
         return self.prefetch_related("cobros", "compras__cuotas", "compras__tarjeta__estados")
 
 
-class Persona(Archivable):
+class Persona(ConDueno, Archivable):
     """Familiar a quien se le presta una tarjeta."""
 
     nombre = models.CharField(max_length=80)
@@ -37,9 +38,9 @@ class Persona(Archivable):
         ordering = [Lower("nombre")]
         constraints = [
             models.UniqueConstraint(
+                "dueno",
                 Lower("nombre"),
-                name="persona_nombre_unico",
-                violation_error_message="Ya tienes a alguien con ese nombre, activo o archivado.",
+                name="persona_nombre_unico_por_dueno",
             ),
             models.CheckConstraint(
                 condition=models.Q(whatsapp="") | models.Q(whatsapp__regex=r"^\+[1-9][0-9]{6,14}$"),

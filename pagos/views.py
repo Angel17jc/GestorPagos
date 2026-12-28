@@ -18,8 +18,8 @@ def lista(request):
     movimientos = [
         {"tipo": tipo, "movimiento": movimiento}
         for tipo, consulta in (
-            ("tarjeta", PagoTarjeta.objects.select_related("tarjeta")),
-            ("cobro", Cobro.objects.select_related("persona")),
+            ("tarjeta", PagoTarjeta.objects.de(request.user).select_related("tarjeta")),
+            ("cobro", Cobro.objects.de(request.user).select_related("persona")),
         )
         for movimiento in consulta
     ]
@@ -40,26 +40,26 @@ def _registrar(request, form_class, relacion, deudor, contexto):
 
 
 def pagar_tarjeta(request, pk):
-    tarjeta = get_object_or_404(Tarjeta.objects.con_detalle(), pk=pk)
+    tarjeta = get_object_or_404(Tarjeta.objects.de(request.user).con_detalle(), pk=pk)
     contexto = {"titulo": f"Pago a {tarjeta}", "volver": "tarjetas:lista"}
     return _registrar(request, PagoTarjetaForm, "tarjeta", tarjeta, contexto)
 
 
 def cobrar_persona(request, pk):
-    persona = get_object_or_404(Persona.objects.con_detalle(), pk=pk)
+    persona = get_object_or_404(Persona.objects.de(request.user).con_detalle(), pk=pk)
     contexto = {"titulo": f"Cobro a {persona}", "volver": "personas:lista"}
     return _registrar(request, CobroForm, "persona", persona, contexto)
 
 
-def _movimiento(tipo, pk):
+def _movimiento(usuario, tipo, pk):
     if tipo not in TIPOS:
         raise Http404
-    return get_object_or_404(TIPOS[tipo], pk=pk)
+    return get_object_or_404(TIPOS[tipo].objects.de(usuario), pk=pk)
 
 
 @require_POST
 def anular(request, tipo, pk):
-    movimiento = _movimiento(tipo, pk)
+    movimiento = _movimiento(request.user, tipo, pk)
     movimiento.anular()
     messages.success(request, f"{movimiento} anulado. Los saldos volvieron a como estaban.")
     return redirect("pagos:lista")
@@ -67,7 +67,7 @@ def anular(request, tipo, pk):
 
 @require_POST
 def reactivar(request, tipo, pk):
-    movimiento = _movimiento(tipo, pk)
+    movimiento = _movimiento(request.user, tipo, pk)
     movimiento.reactivar()
     messages.success(request, f"{movimiento} reactivado.")
     return redirect("pagos:lista")

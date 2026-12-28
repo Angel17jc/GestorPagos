@@ -18,8 +18,10 @@ DATOS = {
 
 
 @pytest.fixture
-def tarjeta(db):
-    return Tarjeta.objects.create(**DATOS | {"cupo": Decimal("1500"), "saldo_inicial": Decimal(0)})
+def tarjeta(ana):
+    return Tarjeta.objects.create(
+        dueno=ana, **DATOS | {"cupo": Decimal("1500"), "saldo_inicial": Decimal(0)}
+    )
 
 
 def test_crear_tarjeta(sesion):

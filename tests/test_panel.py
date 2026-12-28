@@ -11,16 +11,16 @@ from tarjetas.models import Tarjeta
 
 
 @pytest.fixture
-def casa(db, hoy):
+def casa(ana, hoy):
     """Hoy es 10 de enero: el corte de diciembre venció el 5 y el de enero está abierto."""
     return Tarjeta.objects.create(
-        alias="Casa", banco="Banco A", cupo=1500, dia_corte=15, dia_pago=5
+        dueno=ana, alias="Casa", banco="Banco A", cupo=1500, dia_corte=15, dia_pago=5
     )
 
 
 @pytest.fixture
-def rosa(db):
-    return Persona.objects.create(nombre="Rosa")
+def rosa(ana):
+    return Persona.objects.create(dueno=ana, nombre="Rosa")
 
 
 def comprar(tarjeta, fecha, monto, cuotas=1, **extra):
@@ -40,8 +40,10 @@ def test_sin_tarjetas_invita_a_crear_una(panel):
     assert "Aún no hay tarjetas" in panel().content.decode()
 
 
-def test_fechas_ordenadas(panel, casa):
-    Tarjeta.objects.create(alias="Viajes", banco="Banco B", cupo=800, dia_corte=28, dia_pago=12)
+def test_fechas_ordenadas(panel, casa, ana):
+    Tarjeta.objects.create(
+        dueno=ana, alias="Viajes", banco="Banco B", cupo=800, dia_corte=28, dia_pago=12
+    )
     eventos = panel().context["vencimientos"]
     assert [(e.fecha, e.tarjeta.alias, e.es_pago) for e in eventos] == [
         (date(2027, 1, 12), "Viajes", True),
@@ -101,9 +103,9 @@ def test_vence_un_estado_anotado_aunque_no_haya_compras(panel, casa):
     assert [t.vencido for t in panel().context["vencidas"]] == [D(80)]
 
 
-def test_quien_debe_con_los_atrasados_primero(panel, casa, rosa):
-    luis = Persona.objects.create(nombre="Luis")
-    Persona.objects.create(nombre="Marta")
+def test_quien_debe_con_los_atrasados_primero(panel, casa, rosa, ana):
+    luis = Persona.objects.create(dueno=ana, nombre="Luis")
+    Persona.objects.create(dueno=ana, nombre="Marta")
     comprar(casa, date(2026, 12, 1), 120, 12, persona=rosa)  # una cuota vencida
     comprar(casa, date(2026, 12, 20), 500, persona=luis)  # debe más, pero aún no toca
     contexto = panel().context

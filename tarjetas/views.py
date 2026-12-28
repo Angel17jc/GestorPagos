@@ -8,6 +8,8 @@ from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, UpdateView
 
+from comun.vistas import FormularioDelUsuario
+
 from .ciclos import sumar_meses
 from .forms import EstadoDeCuentaForm, TarjetaForm
 from .models import EstadoDeCuenta, Tarjeta
@@ -20,13 +22,13 @@ def lista(request):
         request,
         "tarjetas/lista.html",
         {
-            "tarjetas": Tarjeta.objects.activas().con_detalle(),
-            "archivadas": Tarjeta.objects.archivadas(),
+            "tarjetas": Tarjeta.objects.de(request.user).activas().con_detalle(),
+            "archivadas": Tarjeta.objects.de(request.user).archivadas(),
         },
     )
 
 
-class Crear(SuccessMessageMixin, CreateView):
+class Crear(FormularioDelUsuario, SuccessMessageMixin, CreateView):
     model = Tarjeta
     form_class = TarjetaForm
     template_name = "tarjetas/formulario.html"
@@ -34,7 +36,7 @@ class Crear(SuccessMessageMixin, CreateView):
     success_message = "Tarjeta «%(alias)s» agregada."
 
 
-class Editar(SuccessMessageMixin, UpdateView):
+class Editar(FormularioDelUsuario, SuccessMessageMixin, UpdateView):
     model = Tarjeta
     form_class = TarjetaForm
     template_name = "tarjetas/formulario.html"
@@ -44,7 +46,7 @@ class Editar(SuccessMessageMixin, UpdateView):
 
 @require_POST
 def archivar(request, pk):
-    tarjeta = get_object_or_404(Tarjeta, pk=pk)
+    tarjeta = get_object_or_404(Tarjeta.objects.de(request.user), pk=pk)
     tarjeta.archivar()
     messages.success(request, f"Tarjeta «{tarjeta}» archivada.")
     return redirect("tarjetas:lista")
@@ -52,7 +54,7 @@ def archivar(request, pk):
 
 @require_POST
 def restaurar(request, pk):
-    tarjeta = get_object_or_404(Tarjeta, pk=pk)
+    tarjeta = get_object_or_404(Tarjeta.objects.de(request.user), pk=pk)
     tarjeta.restaurar()
     messages.success(request, f"Tarjeta «{tarjeta}» restaurada.")
     return redirect("tarjetas:lista")
@@ -60,7 +62,7 @@ def restaurar(request, pk):
 
 def estados(request, pk):
     """El corte abierto, el que le sigue y los últimos cerrados."""
-    tarjeta = get_object_or_404(Tarjeta.objects.con_detalle(), pk=pk)
+    tarjeta = get_object_or_404(Tarjeta.objects.de(request.user).con_detalle(), pk=pk)
     abierto = tarjeta.ciclo_abierto.periodo
     registrados = {estado.periodo: estado for estado in tarjeta.estados.all()}
     cuotas = tarjeta.cuotas_por_periodo()
@@ -80,7 +82,7 @@ def estados(request, pk):
 def editar_estado(request, pk, anio, mes):
     if not (2000 <= anio <= 2100 and 1 <= mes <= 12):
         raise Http404
-    tarjeta = get_object_or_404(Tarjeta, pk=pk)
+    tarjeta = get_object_or_404(Tarjeta.objects.de(request.user), pk=pk)
     periodo = date(anio, mes, 1)
     estado = tarjeta.estados.filter(periodo=periodo).first()
     if estado is None:

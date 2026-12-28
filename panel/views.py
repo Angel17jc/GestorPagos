@@ -9,8 +9,8 @@ from .resumen import resumir
 
 def inicio(request):
     resumen = resumir(
-        list(Tarjeta.objects.con_detalle()),
-        list(Persona.objects.con_detalle()),
+        list(Tarjeta.objects.de(request.user).con_detalle()),
+        list(Persona.objects.de(request.user).con_detalle()),
         timezone.localdate(),
     )
     return render(request, "panel/inicio.html", resumen)

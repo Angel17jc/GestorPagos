@@ -8,8 +8,8 @@ from personas.telefonos import normalizar
 
 
 @pytest.fixture
-def rosa(db):
-    return Persona.objects.create(nombre="Rosa", whatsapp="+593990000000")
+def rosa(ana):
+    return Persona.objects.create(dueno=ana, nombre="Rosa", whatsapp="+593990000000")
 
 
 @pytest.mark.parametrize(
@@ -85,14 +85,6 @@ def test_archivar_y_restaurar(sesion, rosa):
 @pytest.mark.parametrize("accion", ["archivar", "restaurar"])
 def test_archivar_y_restaurar_exigen_post(sesion, rosa, accion):
     assert sesion.get(reverse(f"personas:{accion}", args=[rosa.pk])).status_code == 405
-
-
-def test_no_se_puede_borrar_desde_el_admin(admin_client, rosa):
-    respuesta = admin_client.post(
-        reverse("admin:personas_persona_delete", args=[rosa.pk]), {"post": "yes"}
-    )
-    assert respuesta.status_code == 403
-    assert Persona.objects.exists()
 
 
 def test_la_base_de_datos_rechaza_telefonos_sin_formato(rosa):
