@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Tarjetas{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>Tarjetas</h1>
+  <a class="boton" href="{% url 'tarjetas:crear' %}">Agregar tarjeta</a>
+</div>
+{% if tarjetas %}
+<div class="rejilla">{% for tarjeta in tarjetas %}{% include "tarjetas/_tarjeta.html" %}{% endfor %}</div>
+{% else %}
+<p>No tienes tarjetas activas.</p>
+{% endif %}
+{% if archivadas %}
+<details class="archivadas">
+  <summary>Archivadas ({{ archivadas|length }})</summary>
+  <ul>
+    {% for tarjeta in archivadas %}
+    <li>
+      <span>{{ tarjeta.alias }} <span class="tenue">· {{ tarjeta.banco }}</span></span>
+      <form method="post" action="{% url 'tarjetas:restaurar' tarjeta.pk %}">
+        {% csrf_token %}
+        <button class="boton secundario" type="submit" aria-label="Restaurar {{ tarjeta.alias }}">Restaurar</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% endblock %}

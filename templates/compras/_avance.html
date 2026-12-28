@@ -1,0 +1,1 @@
+{% if compra.tarjeta.avanza_al_facturar %}El banco marca {{ compra.facturadas }}/{{ compra.num_cuotas }}, pagadas {{ compra.pagadas }}/{{ compra.num_cuotas }}{% else %}Pagadas {{ compra.pagadas }}/{{ compra.num_cuotas }}{% endif %}{% if compra.por_pagar %} · <span class="aviso">{{ compra.por_pagar }} por pagar</span>{% endif %}

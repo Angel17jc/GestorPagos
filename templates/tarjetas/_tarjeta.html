@@ -1,0 +1,18 @@
+<article class="tarjeta">
+  {% include "tarjetas/_cupo.html" %}
+  {% if tarjeta.facturado_pendiente %}<p class="aviso">Facturado sin pagar: ${{ tarjeta.facturado_pendiente|floatformat:"2g" }}</p>{% endif %}
+  {% with pago=tarjeta.ciclo_por_pagar estado=tarjeta.estado_por_pagar %}
+  <p>Próximo pago: <strong>{{ pago.pago|date:"j \d\e F" }}</strong>{% if estado.total is not None %} · ${{ estado.total|floatformat:"2g" }}{% endif %}{% if estado.minimo is not None %} <span class="tenue">(mínimo ${{ estado.minimo|floatformat:"2g" }})</span>{% endif %}</p>
+  {% endwith %}
+  <p class="tenue">Próximo corte: {{ tarjeta.ciclo_abierto.corte|date:"j \d\e F" }}</p>
+  {% if tarjeta.avanza_al_facturar %}<p class="tenue">La cuota avanza sola, aunque no se haya pagado</p>{% endif %}
+  <div class="acciones">
+    <a class="boton" href="{% url 'pagos:pagar_tarjeta' tarjeta.pk %}" aria-label="Registrar un pago a {{ tarjeta.alias }}">Pagar</a>
+    <a class="boton secundario" href="{% url 'tarjetas:estados' tarjeta.pk %}" aria-label="Estados de cuenta de {{ tarjeta.alias }}">Estados</a>
+    <a class="boton secundario" href="{% url 'tarjetas:editar' tarjeta.pk %}" aria-label="Editar {{ tarjeta.alias }}">Editar</a>
+    <form method="post" action="{% url 'tarjetas:archivar' tarjeta.pk %}">
+      {% csrf_token %}
+      <button class="boton secundario" type="submit" aria-label="Archivar {{ tarjeta.alias }}">Archivar</button>
+    </form>
+  </div>
+</article>

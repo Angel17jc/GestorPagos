@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}{% if object %}Editar tarjeta{% else %}Agregar tarjeta{% endif %}{% endblock %}
+{% block contenido %}
+<section class="tarjeta formulario">
+  <h1>{% if object %}Editar tarjeta{% else %}Agregar tarjeta{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="acciones">
+      <button class="boton" type="submit">Guardar</button>
+      <a class="boton secundario" href="{% url 'tarjetas:lista' %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

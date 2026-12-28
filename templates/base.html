@@ -1,0 +1,31 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Inicio{% endblock %} · GestorPagos</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  {% if user.is_authenticated %}
+  <header class="barra">
+    <a class="marca" href="{% url 'inicio' %}">GestorPagos</a>
+    <nav aria-label="Principal">
+      <a href="{% url 'compras:lista' %}">Compras</a>
+      <a href="{% url 'tarjetas:lista' %}">Tarjetas</a>
+      <a href="{% url 'personas:lista' %}">Familiares</a>
+      <a href="{% url 'pagos:lista' %}">Pagos</a>
+    </nav>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="boton secundario" type="submit">Salir</button>
+    </form>
+  </header>
+  {% endif %}
+  <main class="contenido">
+    {% for mensaje in messages %}<p class="mensaje" role="status">{{ mensaje }}</p>{% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>

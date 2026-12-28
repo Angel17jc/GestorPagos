@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Borrar compra{% endblock %}
+{% block contenido %}
+<section class="tarjeta formulario">
+  <h1>¿Borrar «{{ object.descripcion }}»?</h1>
+  <p>Se borrarán también sus cuotas. No se puede deshacer. Los pagos registrados se conservan y pasan a cubrir otras compras.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="acciones">
+      <button class="boton peligro" type="submit">Borrar compra</button>
+      <a class="boton secundario" href="{% url 'compras:detalle' object.pk %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

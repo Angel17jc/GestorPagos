@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Compras{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>Compras</h1>
+  {% if hay_tarjetas %}<a class="boton" href="{% url 'compras:crear' %}">Agregar compra</a>{% endif %}
+</div>
+{% if not hay_tarjetas %}
+<p>Para registrar una compra necesitas una tarjeta activa. <a href="{% url 'tarjetas:crear' %}">Agregar tarjeta</a></p>
+{% elif not pendientes %}
+<p>No tienes compras pendientes.</p>
+{% endif %}
+<ul class="filas">
+  {% for compra in pendientes %}
+  <li>
+    <div>
+      <p><strong>{{ compra.descripcion }}</strong> <span class="tenue">· {{ compra.persona|default:"Yo" }}</span></p>
+      <p class="tenue">{{ compra.tarjeta }} · {{ compra.fecha|date:"j \d\e F \d\e Y" }}</p>
+      <p>{% include "compras/_avance.html" %}</p>
+      {% if compra.deuda_persona %}<p>{{ compra.persona }} te debe ${{ compra.deuda_persona|floatformat:"2g" }}</p>{% endif %}
+    </div>
+    <a class="boton secundario" href="{% url 'compras:detalle' compra.pk %}" aria-label="Ver {{ compra.descripcion }}">Ver</a>
+  </li>
+  {% endfor %}
+</ul>
+{% if terminadas %}
+<details class="archivadas">
+  <summary>Terminadas ({{ terminadas|length }})</summary>
+  <ul>
+    {% for compra in terminadas %}
+    <li>
+      <span>{{ compra.descripcion }} <span class="tenue">· {{ compra.persona|default:"Yo" }}</span></span>
+      <a class="boton secundario" href="{% url 'compras:detalle' compra.pk %}" aria-label="Ver {{ compra.descripcion }}">Ver</a>
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% endblock %}
