@@ -1,4 +1,5 @@
 import re
+from datetime import timedelta
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -6,6 +7,8 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
+
+from .ciclos import Ciclo, calcular_ciclo, entra_en, sumar_meses
 
 DIA_DEL_MES = [MinValueValidator(1), MaxValueValidator(31)]
 
@@ -99,6 +102,40 @@ class Tarjeta(models.Model):
     def archivada(self):
         return self.archivada_en is not None
 
+    def ciclo(self, periodo):
+        """Ciclo de un mes: el registrado si existe; si no, el calculado."""
+        for estado in self.estados.all():
+            if estado.periodo == periodo:
+                return Ciclo(periodo, estado.fecha_corte, estado.fecha_pago)
+        return calcular_ciclo(periodo, self.dia_corte, self.dia_pago)
+
+    def _primer_ciclo(self, fecha, condicion):
+        # Se empieza unos meses antes: un corte corregido puede caer en el mes
+        # siguiente al suyo, y su pago hasta 60 días después.
+        periodo = sumar_meses(fecha, -3)
+        while not condicion(ciclo := self.ciclo(periodo)):
+            periodo = sumar_meses(periodo, 1)
+        return ciclo
+
+    def ciclo_de(self, fecha):
+        """Ciclo en el que entra una compra hecha en `fecha`."""
+        return self._primer_ciclo(fecha, lambda ciclo: entra_en(fecha, ciclo.corte))
+
+    @property
+    def ciclo_abierto(self):
+        return self.ciclo_de(timezone.localdate())
+
+    @property
+    def ciclo_por_pagar(self):
+        """Ciclo cuya fecha máxima de pago es la más próxima, hoy incluido."""
+        hoy = timezone.localdate()
+        return self._primer_ciclo(hoy, lambda ciclo: ciclo.pago >= hoy)
+
+    @property
+    def estado_por_pagar(self):
+        periodo = self.ciclo_por_pagar.periodo
+        return next((e for e in self.estados.all() if e.periodo == periodo), None)
+
     def archivar(self):
         if not self.archivada:
             self.archivada_en = timezone.now()
@@ -107,3 +144,60 @@ class Tarjeta(models.Model):
     def restaurar(self):
         self.archivada_en = None
         self.save(update_fields=["archivada_en"])
+
+
+class EstadoDeCuenta(models.Model):
+    """Datos reales de un corte, tal como los informa el banco."""
+
+    # Margen para fines de semana y feriados. Además, atrapa errores al escribir la fecha
+    # e impide que los cortes de dos meses se crucen.
+    MARGEN_CORTE = timedelta(days=10)
+    MAXIMO_PARA_PAGAR = timedelta(days=60)
+
+    tarjeta = models.ForeignKey(Tarjeta, on_delete=models.CASCADE, related_name="estados")
+    periodo = models.DateField(editable=False)
+    fecha_corte = models.DateField("fecha de corte")
+    fecha_pago = models.DateField("fecha máxima de pago")
+    minimo = models.DecimalField(
+        "pago mínimo",
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0"))],
+    )
+    total = models.DecimalField(
+        "total a pagar",
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0"))],
+    )
+
+    class Meta:
+        verbose_name = "estado de cuenta"
+        verbose_name_plural = "estados de cuenta"
+        ordering = ["-periodo"]
+        constraints = [
+            models.UniqueConstraint(fields=["tarjeta", "periodo"], name="estado_unico_por_mes"),
+            models.CheckConstraint(
+                condition=models.Q(periodo__day=1), name="estado_periodo_es_dia_uno"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(fecha_pago__gt=models.F("fecha_corte")),
+                name="estado_pago_despues_del_corte",
+                violation_error_message="El pago debe ser posterior al corte.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(minimo__isnull=True) | models.Q(minimo__gte=0),
+                name="estado_minimo_no_negativo",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(total__isnull=True) | models.Q(total__gte=0),
+                name="estado_total_no_negativo",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.tarjeta} {self.periodo:%m/%Y}"
