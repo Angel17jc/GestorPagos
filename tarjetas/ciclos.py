@@ -35,5 +35,5 @@ def calcular_ciclo(periodo, dia_corte, dia_pago):
 
 
 def entra_en(fecha_compra, corte):
-    """Una compra hecha el mismo día del corte entra en ese estado de cuenta."""
-    return fecha_compra <= corte
+    """Una compra hecha el mismo día del corte pasa al siguiente estado de cuenta."""
+    return fecha_compra < corte

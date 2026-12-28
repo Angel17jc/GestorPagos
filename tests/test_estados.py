@@ -39,7 +39,7 @@ def url_enero(tarjeta):
     ("compra", "corte"),
     [
         (date(2027, 1, 14), date(2027, 1, 15)),
-        (date(2027, 1, 15), date(2027, 1, 15)),  # el mismo día del corte
+        (date(2027, 1, 15), date(2027, 2, 15)),  # el mismo día del corte
         (date(2027, 1, 16), date(2027, 2, 15)),
         (date(2026, 12, 31), date(2027, 1, 15)),
     ],
@@ -50,8 +50,8 @@ def test_en_que_corte_entra_una_compra(tarjeta, compra, corte):
 
 def test_un_corte_adelantado_mueve_las_compras_al_siguiente(tarjeta):
     registrar(tarjeta, date(2027, 1, 13), date(2027, 2, 3))
-    assert tarjeta.ciclo_de(date(2027, 1, 13)).corte == date(2027, 1, 13)
-    assert tarjeta.ciclo_de(date(2027, 1, 14)).corte == date(2027, 2, 15)
+    assert tarjeta.ciclo_de(date(2027, 1, 12)).corte == date(2027, 1, 13)
+    assert tarjeta.ciclo_de(date(2027, 1, 13)).corte == date(2027, 2, 15)
 
 
 def test_un_corte_que_se_retrasa_al_mes_siguiente(tarjeta):
@@ -59,7 +59,7 @@ def test_un_corte_que_se_retrasa_al_mes_siguiente(tarjeta):
     tarjeta.refresh_from_db()
     registrar(tarjeta, date(2027, 2, 2), date(2027, 2, 20))
     assert tarjeta.ciclo_de(date(2027, 2, 1)).periodo == ENERO
-    assert tarjeta.ciclo_de(date(2027, 2, 3)).corte == date(2027, 2, 28)
+    assert tarjeta.ciclo_de(date(2027, 2, 2)).corte == date(2027, 2, 28)
 
 
 @pytest.mark.parametrize(
